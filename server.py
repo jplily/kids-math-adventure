@@ -90,7 +90,7 @@ class MathAdventureHandler(SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
 
         # 隐藏内部目录和服务端脚本
-        if parsed.path.startswith(("/.venv", "/tts_cache", "/server.py")):
+        if parsed.path.startswith(("/.venv", "/tts_cache", "/server.py", "/scripts")):
             self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
             return
 

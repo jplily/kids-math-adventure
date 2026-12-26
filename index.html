@@ -2192,6 +2192,8 @@
         this.isSpinning = false;
         this.nextProblemTimer = null;
         this.wrongFlashTimer = null;
+        this.autoSpeechTimer = null;
+        this.pendingNextProblem = false;
         this.toastTimer = null;
         this.hintRunId = 0;
         this.hintTimers = [];
@@ -2324,7 +2326,8 @@
         if (this.currentProblem) {
           this.renderVisualHelpers();
           this.mascotSpeechEl.innerText = t.cheers[Math.floor(Math.random() * t.cheers.length)];
-          if (announce && this.autoSpeech && document.getElementById('pref-auto-speech').checked) {
+          clearTimeout(this.autoSpeechTimer);
+          if (announce && this.autoSpeech && this.activeTab === 'view-play' && document.getElementById('pref-auto-speech').checked) {
             this.readProblemAloud();
           }
         }
@@ -2373,8 +2376,23 @@
             document.getElementById(target).classList.add('active');
             this.activeTab = target;
             if (target !== 'view-play') {
+              clearTimeout(this.autoSpeechTimer);
+              clearTimeout(this.wrongFlashTimer);
+              if (!this.isSubmitting && this.userEnteredAnswer === '') {
+                this.answerSlotEl.innerText = '?';
+                this.answerSlotEl.style.borderColor = '';
+                this.answerSlotEl.classList.remove('filled');
+              }
+              if (this.nextProblemTimer) {
+                clearTimeout(this.nextProblemTimer);
+                this.nextProblemTimer = null;
+                this.pendingNextProblem = true;
+              }
               this.closeHintAnimation();
               stopCurrentSpeech();
+            } else if (this.pendingNextProblem) {
+              this.pendingNextProblem = false;
+              this.nextProblem();
             }
             window.scrollTo({ top: 0, behavior: 'instant' });
             sound.playPop();
@@ -2468,6 +2486,9 @@
         // 软键盘输入处理
         document.querySelectorAll('.key-btn[data-val]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (this.isSubmitting) return;
+            clearTimeout(this.wrongFlashTimer);
+            this.answerSlotEl.style.borderColor = '';
             const val = btn.getAttribute('data-val');
             if (this.userEnteredAnswer.length < 2) {
               this.userEnteredAnswer += val;
@@ -2478,12 +2499,16 @@
           });
         });
         document.getElementById('key-clear').addEventListener('click', () => {
+          if (this.isSubmitting) return;
+          clearTimeout(this.wrongFlashTimer);
           this.userEnteredAnswer = '';
           this.answerSlotEl.innerText = '?';
+          this.answerSlotEl.style.borderColor = '';
           this.answerSlotEl.classList.remove('filled');
           sound.playPop();
         });
         document.getElementById('key-submit').addEventListener('click', () => {
+          if (this.isSubmitting) return;
           if (this.userEnteredAnswer !== '') {
             this.submitAnswer(parseInt(this.userEnteredAnswer, 10));
           }
@@ -2519,6 +2544,8 @@
           if (this.inputMode === 'keypad') {
             if (e.key >= '0' && e.key <= '9') {
               if (!this.isSubmitting && this.userEnteredAnswer.length < 2) {
+                clearTimeout(this.wrongFlashTimer);
+                this.answerSlotEl.style.borderColor = '';
                 this.userEnteredAnswer += e.key;
                 this.answerSlotEl.innerText = this.userEnteredAnswer;
                 this.answerSlotEl.classList.add('filled');
@@ -2526,6 +2553,8 @@
               }
             } else if (e.key === 'Backspace') {
               if (!this.isSubmitting) {
+                clearTimeout(this.wrongFlashTimer);
+                this.answerSlotEl.style.borderColor = '';
                 this.userEnteredAnswer = this.userEnteredAnswer.slice(0, -1);
                 this.answerSlotEl.innerText = this.userEnteredAnswer || '?';
                 this.answerSlotEl.classList.toggle('filled', this.userEnteredAnswer !== '');
@@ -2717,7 +2746,10 @@
 
       nextProblem() {
         clearTimeout(this.nextProblemTimer);
+        this.nextProblemTimer = null;
         clearTimeout(this.wrongFlashTimer);
+        clearTimeout(this.autoSpeechTimer);
+        this.pendingNextProblem = false;
         this.isSubmitting = false;
         this.closeHintAnimation();
         this.currentProblem = this.generateProblem();
@@ -2744,8 +2776,11 @@
 
         // 自动语音朗读题目（仅在答题页生效）
         if (this.autoSpeech && this.activeTab === 'view-play') {
-          setTimeout(() => {
-            if (this.activeTab === 'view-play') this.readProblemAloud();
+          this.autoSpeechTimer = setTimeout(() => {
+            this.autoSpeechTimer = null;
+            if (this.activeTab === 'view-play' && !this.isSubmitting && !this.hintActive) {
+              this.readProblemAloud();
+            }
           }, 400);
         }
       }
@@ -3092,6 +3127,7 @@
       }
 
       giveHint() {
+        clearTimeout(this.autoSpeechTimer);
         const info = this.getHintStrategy();
         const { numA, numB, ans } = this.currentProblem;
         const emoji = this.currentProblem.emoji || '🍎';
@@ -3691,6 +3727,7 @@
         if (isCorrect) {
           this.isSubmitting = true;
           clearTimeout(this.wrongFlashTimer);
+          clearTimeout(this.autoSpeechTimer);
           this.stopHintTimers();
           state.history.correct++;
           this.combo++;
@@ -3734,12 +3771,19 @@
           this.answerSlotEl.classList.add('filled');
 
           this.nextProblemTimer = setTimeout(() => {
-            this.nextProblem();
+            this.nextProblemTimer = null;
+            if (this.activeTab === 'view-play') {
+              this.nextProblem();
+            } else {
+              this.pendingNextProblem = true;
+            }
           }, 1400);
 
         } else {
           // 容错与鼓励，不挫败积极性
           this.combo = 0;
+          clearTimeout(this.autoSpeechTimer);
+          this.userEnteredAnswer = '';
           state.save();
           this.renderStats();
           sound.playEncourage();
@@ -3756,13 +3800,14 @@
           speakText(t.encourageSpeech, state.lang);
 
           this.answerSlotEl.innerText = userAns;
+          this.answerSlotEl.classList.add('filled');
           this.answerSlotEl.style.borderColor = '#EF4444';
           clearTimeout(this.wrongFlashTimer);
           this.wrongFlashTimer = setTimeout(() => {
-            if (!this.isSubmitting) {
+            if (!this.isSubmitting && this.userEnteredAnswer === '') {
               this.answerSlotEl.innerText = '?';
               this.answerSlotEl.style.borderColor = '';
-              this.userEnteredAnswer = '';
+              this.answerSlotEl.classList.remove('filled');
             }
           }, 1000);
         }
