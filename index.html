@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#E0F2FE">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E">
   <title>奇妙数学萌萌乐园 - 幼儿园大班加减法趣味伴学</title>
   <style>
     :root {
@@ -36,10 +41,20 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 50%, #FCE7F3 100%);
       min-height: 100vh;
+      min-height: 100dvh;
       color: var(--text);
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+    }
+
+    button, .math-item, .user-profile, .mascot-area, .dial-crank, .sticker-card {
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #6366F1;
+      outline-offset: 2px;
     }
 
     /* 顶部导航与状态栏 */
@@ -143,7 +158,7 @@
     /* 底部导航 Tab */
     nav.bottom-nav {
       position: fixed;
-      bottom: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       background: rgba(255, 255, 255, 0.95);
@@ -155,6 +170,7 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.15);
       z-index: 90;
       border: 3px solid #FFF;
+      max-width: calc(100vw - 24px);
     }
 
     .nav-tab {
@@ -169,6 +185,8 @@
       font-size: 15px;
       color: #64748B;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .nav-tab .tab-icon { font-size: 20px; }
@@ -185,7 +203,7 @@
       max-width: 900px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px 16px 100px;
+      padding: 16px 16px calc(100px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -207,12 +225,11 @@
     /* 模式选择胶囊 */
     .difficulty-selector {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 8px;
-      overflow-x: auto;
       padding: 4px;
-      scrollbar-width: none;
     }
-    .difficulty-selector::-webkit-scrollbar { display: none; }
 
     .diff-btn {
       padding: 8px 16px;
@@ -930,7 +947,6 @@
     .option-btn {
       height: 64px;
       border-radius: 20px;
-      border: none;
       background: white;
       border: 3px solid #E2E8F0;
       color: #1E293B;
@@ -938,18 +954,40 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 5px 0 #CBD5E1;
-      transition: all 0.1s;
+      transition: all 0.12s;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .option-btn:hover {
+    .option-btn:hover:not(:disabled) {
       border-color: #3B82F6;
       background: #F0F9FF;
     }
-    .option-btn:active {
+    .option-btn:active:not(:disabled) {
       transform: translateY(4px);
       box-shadow: 0 1px 0 #CBD5E1;
+    }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.is-correct {
+      background: #DCFCE7;
+      border-color: #10B981;
+      color: #065F46;
+      box-shadow: 0 5px 0 #10B981;
+      transform: scale(1.04);
+    }
+    .option-btn.is-wrong {
+      background: #FEE2E2;
+      border-color: #EF4444;
+      color: #991B1B;
+      box-shadow: 0 5px 0 #EF4444;
+      animation: wrongShake 0.36s ease;
+    }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
     }
 
     /* 虚拟数字小键盘 */
@@ -963,7 +1001,6 @@
     .key-btn {
       height: 56px;
       border-radius: 16px;
-      border: none;
       background: #F8FAFC;
       border: 2px solid #E2E8F0;
       color: #334155;
@@ -984,8 +1021,9 @@
     /* 辅助功能控制栏（读题、提示、切换输入方式） */
     .controls-row {
       display: flex;
-      gap: 12px;
-      margin-top: 10px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
       align-items: center;
       justify-content: center;
     }
@@ -1228,11 +1266,67 @@
     .close-modal-btn {
       background: #F1F5F9;
       border: none;
-      width: 32px;
-      height: 32px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       font-size: 16px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .close-modal-btn:hover { background: #E2E8F0; }
+
+    /* 非阻塞提示横幅（勋章解锁 / 金币不足） */
+    .toast-banner {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 18px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      z-index: 320;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      white-space: pre-line;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-banner.badge {
+      background: linear-gradient(135deg, #7C3AED, #EC4899);
+    }
+    .toast-banner.warn {
+      background: linear-gradient(135deg, #D97706, #EA580C);
+    }
+
+    /* 贴纸册头部响应式 */
+    .album-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .album-progress-pill {
+      font-size: 13px;
+      background: #FEF3C7;
+      color: #B45309;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      white-space: nowrap;
     }
 
     /* 结算弹窗 / 抽蛋大奖弹窗 */
@@ -1279,7 +1373,9 @@
       color: #475569;
       font-size: 13px;
       font-weight: 800;
-      padding: 5px 10px;
+      padding: 6px 11px;
+      min-height: 32px;
+      min-width: 34px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -1298,18 +1394,45 @@
 
     /* 响应式调整 */
     @media (max-width: 600px) {
-      .equation-display { font-size: 40px; gap: 8px; }
-      .eq-blank { min-width: 70px; height: 64px; font-size: 38px; }
-      .options-grid { grid-template-columns: repeat(2, 1fr); }
-      .option-btn { height: 56px; font-size: 24px; }
-      header { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
-      .avatar { width: 38px; height: 38px; font-size: 20px; }
+      .equation-display { font-size: 38px; gap: 6px; margin: 6px 0 12px; }
+      .eq-num { padding: 3px 14px; border-radius: 14px; }
+      .eq-blank { min-width: 66px; height: 58px; font-size: 34px; border-width: 3px; border-radius: 16px; }
+      .mascot-area { gap: 8px; margin-bottom: 6px; }
+      .mascot-avatar { font-size: 32px; }
+      .mascot-bubble { font-size: 13px; padding: 6px 12px; max-width: 240px; }
+      .options-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .option-btn { height: 54px; font-size: 24px; }
+      .key-btn { height: 50px; font-size: 22px; }
+      .controls-row { gap: 8px; }
+      .tool-pill { padding: 8px 12px; font-size: 13px; }
+      header { padding: 6px 10px; gap: 6px; flex-wrap: wrap; }
+      .user-profile { gap: 7px; }
+      .avatar { width: 36px; height: 36px; font-size: 19px; border-width: 2px; }
+      .user-name { font-size: 14px; }
+      .user-title { font-size: 10px; padding: 1px 6px; }
+      .stats-bar { gap: 6px; }
       .stat-badge { padding: 4px 8px; font-size: 13px; }
-      .lang-btn { font-size: 12px; padding: 4px 8px; }
-      .icon-btn { width: 36px; height: 36px; font-size: 16px; }
-      main { padding: 12px 10px 96px; }
-      .question-card { padding: 16px 12px; }
-      .visual-tool-wrapper { padding: 10px 8px; gap: 8px; }
+      .top-actions { width: 100%; justify-content: flex-end; align-items: center; gap: 8px; }
+      .lang-switcher { margin-right: auto; }
+      .lang-btn { font-size: 12px; padding: 5px 10px; min-height: 30px; min-width: 32px; }
+      .icon-btn { width: 34px; height: 34px; font-size: 16px; }
+      main { padding: 10px 10px calc(86px + env(safe-area-inset-bottom, 0px)); gap: 10px; }
+      .difficulty-selector { gap: 6px; padding: 2px; }
+      .diff-btn { padding: 6px 10px; font-size: 12px; border-radius: 14px; }
+      .question-card { padding: 14px 10px; border-radius: 22px; }
+      .visual-tool-wrapper { padding: 10px 8px; gap: 8px; margin-bottom: 12px; }
+      .items-container { gap: 8px; }
+      .item-group { padding: 8px 10px; gap: 5px; min-height: 44px; }
+      .math-item { font-size: 27px; }
+      .ten-frame-container { gap: 8px; flex-wrap: nowrap; }
+      .ten-frame {
+        grid-template-columns: repeat(5, 24px);
+        grid-template-rows: repeat(2, 24px);
+        gap: 3px;
+        padding: 4px;
+        border-width: 2px;
+      }
+      .dot { width: 18px; height: 18px; }
       .hint-anim-stage { padding: 10px 8px 12px; gap: 8px; }
       .hint-scene { padding: 10px 4px 8px; min-height: 98px; }
       .hint-tf-row { gap: 6px; }
@@ -1326,6 +1449,11 @@
       .hint-step-chip { font-size: 11px; padding: 4px 7px; white-space: nowrap; }
       .hint-step-chip.result { font-size: 12px; }
       .hint-step-arrow { font-size: 11px; }
+      .gashapon-card { padding: 18px 14px; }
+      .machine-visual { transform: scale(0.9); margin: -10px 0 8px; }
+      .gasha-btn { font-size: 18px; padding: 14px 28px; }
+      .stickers-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .badges-list { grid-template-columns: repeat(2, 1fr); gap: 10px; }
       nav.bottom-nav {
         width: calc(100% - 16px);
         max-width: 420px;
@@ -1333,7 +1461,7 @@
         gap: 4px;
         justify-content: space-around;
         border-radius: 24px;
-        bottom: 8px;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
       }
       .nav-tab {
         flex: 1;
@@ -1353,6 +1481,7 @@
 
   <!-- 彩带礼花画布 -->
   <canvas id="confetti-canvas"></canvas>
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
 
   <!-- 顶部状态栏 -->
   <header>
@@ -1522,9 +1651,9 @@
     <!-- 3. 萌宠贴纸图鉴手帐 -->
     <section class="page-view" id="view-album">
       <div class="question-card" style="align-items: stretch;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div class="album-header">
           <h2 id="album-title" style="font-size: 20px; color: #1E293B;">📖 我的萌宠贴纸手帐</h2>
-          <span style="font-size: 13px; background: #FEF3C7; color: #B45309; padding: 4px 12px; border-radius: 20px; font-weight: bold;" id="album-progress">
+          <span class="album-progress-pill" id="album-progress">
             收集进度 0%
           </span>
         </div>
@@ -1992,6 +2121,11 @@
             this.avatar = data.avatar ?? '🐰';
             this.name = data.name ?? '';
             this.lang = (data.lang && window.I18N && window.I18N[data.lang]) ? data.lang : 'zh';
+            this.autoSpeech = data.autoSpeech ?? true;
+            this.soundFx = data.soundFx ?? true;
+            this.onlyAddition = Boolean(data.onlyAddition);
+            this.onlySubtraction = Boolean(data.onlySubtraction);
+            if (this.onlyAddition && this.onlySubtraction) this.onlySubtraction = false;
             this.unlockedStickers = new Set(data.unlockedStickers ?? ['s1', 's2']);
             this.unlockedBadges = new Set(data.unlockedBadges ?? ['b_first']);
             this.history = data.history ?? { total: 0, correct: 0, maxCombo: 0 };
@@ -2004,6 +2138,10 @@
         this.avatar = '🐰';
         this.name = '';
         this.lang = 'zh';
+        this.autoSpeech = true;
+        this.soundFx = true;
+        this.onlyAddition = false;
+        this.onlySubtraction = false;
         this.unlockedStickers = new Set(['s1', 's2']);
         this.unlockedBadges = new Set(['b_first']);
         this.history = { total: 0, correct: 0, maxCombo: 0 };
@@ -2016,11 +2154,19 @@
           avatar: this.avatar,
           name: this.name,
           lang: this.lang,
+          autoSpeech: this.autoSpeech,
+          soundFx: this.soundFx,
+          onlyAddition: this.onlyAddition,
+          onlySubtraction: this.onlySubtraction,
           unlockedStickers: Array.from(this.unlockedStickers),
           unlockedBadges: Array.from(this.unlockedBadges),
           history: this.history
         };
-        localStorage.setItem('kids_math_save_v1', JSON.stringify(data));
+        try {
+          localStorage.setItem('kids_math_save_v1', JSON.stringify(data));
+        } catch (e) {
+          console.warn('localStorage unavailable:', e);
+        }
       }
     }
     const state = new MathAppState();
@@ -2035,18 +2181,52 @@
         this.combo = 0;
         this.currentProblem = null;
         this.userEnteredAnswer = '';
-        this.autoSpeech = true;
-        this.soundFx = true;
-        this.onlyAddition = false;
-        this.onlySubtraction = false;
+        this.autoSpeech = state.autoSpeech;
+        this.soundFx = state.soundFx;
+        this.onlyAddition = state.onlyAddition;
+        this.onlySubtraction = state.onlySubtraction;
+        sound.enabled = state.soundFx;
+        this.activeTab = 'view-play';
+        this.isSubmitting = false;
+        this.isSpinning = false;
+        this.nextProblemTimer = null;
+        this.wrongFlashTimer = null;
+        this.toastTimer = null;
         this.hintRunId = 0;
         this.hintTimers = [];
         this.hintActive = false;
 
         this.initDOMElements();
+        this.syncPrefControls();
         this.bindEvents();
         this.applyLanguage(state.lang || 'zh', false);
         this.nextProblem();
+      }
+
+      syncPrefControls() {
+        const autoEl = document.getElementById('pref-auto-speech');
+        const fxEl = document.getElementById('pref-sound-effects');
+        const addEl = document.getElementById('pref-only-addition');
+        const subEl = document.getElementById('pref-only-subtraction');
+        const soundBtn = document.getElementById('sound-btn');
+        if (autoEl) autoEl.checked = Boolean(this.autoSpeech);
+        if (fxEl) fxEl.checked = Boolean(sound.enabled);
+        if (addEl) addEl.checked = Boolean(this.onlyAddition);
+        if (subEl) subEl.checked = Boolean(this.onlySubtraction);
+        if (soundBtn) soundBtn.innerText = sound.enabled ? '🔊' : '🔇';
+      }
+
+      showToast(message, variant = '', duration = 2600) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        clearTimeout(this.toastTimer);
+        el.className = `toast-banner ${variant}`.trim();
+        el.innerText = message;
+        void el.offsetWidth;
+        el.classList.add('show');
+        this.toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, duration);
       }
 
       t() {
@@ -2184,12 +2364,18 @@
       bindEvents() {
         // Tab 切换
         document.querySelectorAll('.nav-tab').forEach(tab => {
-          tab.addEventListener('click', (e) => {
+          tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-target');
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
             tab.classList.add('active');
-            const target = tab.getAttribute('data-target');
             document.getElementById(target).classList.add('active');
+            this.activeTab = target;
+            if (target !== 'view-play') {
+              this.closeHintAnimation();
+              stopCurrentSpeech();
+            }
+            window.scrollTo({ top: 0, behavior: 'instant' });
             sound.playPop();
           });
         });
@@ -2302,25 +2488,48 @@
           }
         });
 
-        // 键盘按键支持 (Enter, 0-9, Backspace)
+        // 键盘按键支持（安全隔离弹窗与输入框）
         window.addEventListener('keydown', (e) => {
-          if (e.key >= '0' && e.key <= '9') {
-            if (this.inputMode === 'keypad') {
-              if (this.userEnteredAnswer.length < 2) {
+          const tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+          const parentModal = document.getElementById('parent-modal');
+          const rewardModal = document.getElementById('reward-modal');
+          const modalOpen = parentModal.classList.contains('active') || rewardModal.classList.contains('active');
+
+          if (e.key === 'Escape') {
+            if (parentModal.classList.contains('active')) parentModal.classList.remove('active');
+            else if (rewardModal.classList.contains('active')) rewardModal.classList.remove('active');
+            else if (this.hintActive) this.closeHintAnimation();
+            return;
+          }
+          if (modalOpen || this.activeTab !== 'view-play') return;
+
+          const lower = (e.key || '').toLowerCase();
+          if (lower === 'r') {
+            this.readProblemAloud();
+            return;
+          }
+          if (lower === 'h') {
+            this.giveHint();
+            return;
+          }
+
+          if (this.inputMode === 'keypad') {
+            if (e.key >= '0' && e.key <= '9') {
+              if (!this.isSubmitting && this.userEnteredAnswer.length < 2) {
                 this.userEnteredAnswer += e.key;
                 this.answerSlotEl.innerText = this.userEnteredAnswer;
                 this.answerSlotEl.classList.add('filled');
                 sound.playPop();
               }
-            }
-          } else if (e.key === 'Backspace') {
-            if (this.inputMode === 'keypad') {
-              this.userEnteredAnswer = '';
-              this.answerSlotEl.innerText = '?';
-              this.answerSlotEl.classList.remove('filled');
-            }
-          } else if (e.key === 'Enter') {
-            if (this.inputMode === 'keypad' && this.userEnteredAnswer !== '') {
+            } else if (e.key === 'Backspace') {
+              if (!this.isSubmitting) {
+                this.userEnteredAnswer = this.userEnteredAnswer.slice(0, -1);
+                this.answerSlotEl.innerText = this.userEnteredAnswer || '?';
+                this.answerSlotEl.classList.toggle('filled', this.userEnteredAnswer !== '');
+              }
+            } else if (e.key === 'Enter' && this.userEnteredAnswer !== '') {
               this.submitAnswer(parseInt(this.userEnteredAnswer, 10));
             }
           }
@@ -2331,18 +2540,59 @@
         soundBtn.addEventListener('click', () => {
           sound.enabled = !sound.enabled;
           this.soundFx = sound.enabled;
-          soundBtn.innerText = sound.enabled ? '🔊' : '🔇';
+          state.soundFx = sound.enabled;
+          state.save();
+          this.syncPrefControls();
           sound.playPop();
         });
 
-        // 家长设置模态框
+        // 家长设置开关联动并持久化
+        document.getElementById('pref-auto-speech').addEventListener('change', (e) => {
+          this.autoSpeech = e.target.checked;
+          state.autoSpeech = this.autoSpeech;
+          state.save();
+        });
+        document.getElementById('pref-sound-effects').addEventListener('change', (e) => {
+          sound.enabled = e.target.checked;
+          this.soundFx = sound.enabled;
+          state.soundFx = sound.enabled;
+          state.save();
+          this.syncPrefControls();
+        });
+        document.getElementById('pref-only-addition').addEventListener('change', (e) => {
+          this.onlyAddition = e.target.checked;
+          if (this.onlyAddition) this.onlySubtraction = false;
+          state.onlyAddition = this.onlyAddition;
+          state.onlySubtraction = this.onlySubtraction;
+          state.save();
+          this.syncPrefControls();
+          this.nextProblem();
+        });
+        document.getElementById('pref-only-subtraction').addEventListener('change', (e) => {
+          this.onlySubtraction = e.target.checked;
+          if (this.onlySubtraction) this.onlyAddition = false;
+          state.onlyAddition = this.onlyAddition;
+          state.onlySubtraction = this.onlySubtraction;
+          state.save();
+          this.syncPrefControls();
+          this.nextProblem();
+        });
+
+        // 家长设置模态框 & 点击遮罩关闭
         document.getElementById('settings-btn').addEventListener('click', () => {
           this.updateParentStats();
+          this.syncPrefControls();
           document.getElementById('parent-modal').classList.add('active');
           sound.playPop();
         });
         document.getElementById('close-parent-modal').addEventListener('click', () => {
           document.getElementById('parent-modal').classList.remove('active');
+        });
+        document.getElementById('parent-modal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) e.currentTarget.classList.remove('active');
+        });
+        document.getElementById('reward-modal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) e.currentTarget.classList.remove('active');
         });
 
         // 更换头像
@@ -2465,10 +2715,14 @@
       }
 
       nextProblem() {
+        clearTimeout(this.nextProblemTimer);
+        clearTimeout(this.wrongFlashTimer);
+        this.isSubmitting = false;
         this.closeHintAnimation();
         this.currentProblem = this.generateProblem();
         this.userEnteredAnswer = '';
         this.answerSlotEl.innerText = '?';
+        this.answerSlotEl.style.borderColor = '';
         this.answerSlotEl.classList.remove('filled');
 
         // 渲染大算式
@@ -2487,10 +2741,10 @@
         this.mascotSpeechEl.innerText = cheers[Math.floor(Math.random() * cheers.length)];
         this.mascotFaceEl.innerText = ['🐥', '🐰', '🦁', '🐼', '🦊'][Math.floor(Math.random() * 5)];
 
-        // 自动语音朗读题目
-        if (this.autoSpeech && document.getElementById('pref-auto-speech').checked) {
+        // 自动语音朗读题目（仅在答题页生效）
+        if (this.autoSpeech && this.activeTab === 'view-play') {
           setTimeout(() => {
-            this.readProblemAloud();
+            if (this.activeTab === 'view-play') this.readProblemAloud();
           }, 400);
         }
       }
@@ -2601,12 +2855,19 @@
         const correct = this.currentProblem.ans;
         const options = new Set([correct]);
 
-        while (options.size < 4) {
-          let delta = Math.floor(Math.random() * 5) - 2;
-          let fake = correct + delta;
+        let spread = 2;
+        let attempts = 0;
+        while (options.size < 4 && attempts < 60) {
+          attempts++;
+          if (attempts === 20) spread = 4;
+          const delta = Math.floor(Math.random() * (spread * 2 + 1)) - spread;
+          const fake = correct + delta;
           if (fake >= 0 && fake !== correct && fake <= 20) {
             options.add(fake);
           }
+        }
+        for (let fallback = 0; options.size < 4 && fallback <= 20; fallback++) {
+          options.add(fallback);
         }
 
         const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
@@ -2616,7 +2877,7 @@
           btn.className = 'option-btn';
           btn.innerText = val;
           btn.addEventListener('click', () => {
-            this.submitAnswer(val);
+            this.submitAnswer(val, btn);
           });
           this.optionsContainer.appendChild(btn);
         });
@@ -2698,6 +2959,11 @@
       closeHintAnimation() {
         this.stopHintTimers();
         this.hintActive = false;
+        const t = this.t();
+        const helperTitleEl = document.getElementById('helper-title');
+        if (helperTitleEl) {
+          helperTitleEl.innerText = this.helperMode === 'tenframe' ? t.helperTitleTenFrame : t.helperTitleItems;
+        }
         if (this.hintStageEl) this.hintStageEl.classList.remove('active');
         if (this.hintBtnEl) this.hintBtnEl.classList.remove('hint-active');
         if (this.hintSceneEl) this.hintSceneEl.innerHTML = '';
@@ -2842,6 +3108,12 @@
         this.hintStageEl.classList.add('active');
         this.hintBtnEl.classList.add('hint-active');
         this.hintStrategyPillEl.innerText = `💡 ${info.label}`;
+        const helperTitleEl = document.getElementById('helper-title');
+        if (helperTitleEl) {
+          const tNow = this.t();
+          const isTfHint = info.kind === 'add_carry' || info.kind === 'add_no_carry' || info.kind === 'sub_borrow' || info.kind === 'sub_no_borrow';
+          helperTitleEl.innerText = isTfHint ? (tNow.helperTitleHintTenFrame || tNow.helperTitleTenFrame) : (tNow.helperTitleHintItems || tNow.helperTitleItems);
+        }
         this.hintReplayBtnEl.innerText = `🔄 ${this.t().hintAnim.replay}`;
         this.hintCloseBtnEl.innerText = `✕ ${this.t().hintAnim.close}`;
         this.hintSceneEl.innerHTML = '';
@@ -3410,17 +3682,26 @@
       }
 
       /* 提交答题结果校验 */
-      submitAnswer(userAns) {
+      submitAnswer(userAns, clickedBtn = null) {
+        if (this.isSubmitting) return;
         state.history.total++;
         const isCorrect = userAns === this.currentProblem.ans;
 
         if (isCorrect) {
+          this.isSubmitting = true;
+          clearTimeout(this.wrongFlashTimer);
           this.stopHintTimers();
           state.history.correct++;
           this.combo++;
           if (this.combo > state.history.maxCombo) {
             state.history.maxCombo = this.combo;
           }
+
+          // 锁定选项并高亮正确答案
+          this.optionsContainer.querySelectorAll('.option-btn').forEach(btn => {
+            btn.disabled = true;
+            if (parseInt(btn.innerText, 10) === userAns) btn.classList.add('is-correct');
+          });
 
           // 奖励机制：金币 + 连击加成
           let earnedCoins = 2;
@@ -3448,17 +3729,26 @@
 
           // 界面显示答案
           this.answerSlotEl.innerText = userAns;
+          this.answerSlotEl.style.borderColor = '';
           this.answerSlotEl.classList.add('filled');
 
-          setTimeout(() => {
+          this.nextProblemTimer = setTimeout(() => {
             this.nextProblem();
           }, 1400);
 
         } else {
           // 容错与鼓励，不挫败积极性
           this.combo = 0;
+          state.save();
           this.renderStats();
           sound.playEncourage();
+
+          if (clickedBtn) {
+            clickedBtn.classList.remove('is-wrong');
+            void clickedBtn.offsetWidth;
+            clickedBtn.classList.add('is-wrong');
+            setTimeout(() => clickedBtn.classList.remove('is-wrong'), 600);
+          }
 
           const t = this.t();
           this.mascotSpeechEl.innerText = t.encourageText;
@@ -3466,10 +3756,13 @@
 
           this.answerSlotEl.innerText = userAns;
           this.answerSlotEl.style.borderColor = '#EF4444';
-          setTimeout(() => {
-            this.answerSlotEl.innerText = '?';
-            this.answerSlotEl.style.borderColor = '';
-            this.userEnteredAnswer = '';
+          clearTimeout(this.wrongFlashTimer);
+          this.wrongFlashTimer = setTimeout(() => {
+            if (!this.isSubmitting) {
+              this.answerSlotEl.innerText = '?';
+              this.answerSlotEl.style.borderColor = '';
+              this.userEnteredAnswer = '';
+            }
           }, 1000);
         }
       }
@@ -3483,9 +3776,7 @@
             const b = ALL_BADGES.find(x => x.id === id);
             const bText = this.t().badges[id] || b;
             confetti.burst(80);
-            setTimeout(() => {
-              alert(this.t().badgeAlert(bText.title, bText.desc));
-            }, 300);
+            this.showToast(this.t().badgeAlert(bText.title, bText.desc), 'badge', 3400);
           }
         };
 
@@ -3499,12 +3790,19 @@
 
       /* 扭蛋机抽奖逻辑 */
       spinGashapon() {
+        if (this.isSpinning) return;
         const t = this.t();
         if (state.coins < 10) {
-          alert(t.gashaNotEnough);
+          this.showToast(t.gashaNotEnough, 'warn', 2600);
           sound.playEncourage();
           return;
         }
+
+        this.isSpinning = true;
+        const spinBtn = document.getElementById('spin-gashapon-btn');
+        const spinLabel = document.getElementById('gasha-spin-label');
+        if (spinBtn) spinBtn.disabled = true;
+        if (spinLabel) spinLabel.innerText = t.btnSpinning || '...';
 
         state.coins -= 10;
         state.save();
@@ -3528,11 +3826,17 @@
           const chosen = pool[Math.floor(Math.random() * pool.length)] || ALL_STICKERS[0];
 
           state.unlockedStickers.add(chosen.id);
+          const isFirstGasha = !state.unlockedBadges.has('b_gasha1');
           state.unlockedBadges.add('b_gasha1');
+          this.checkBadges();
           state.save();
           this.renderAlbum();
           this.renderBadges();
           this.renderStats();
+
+          this.isSpinning = false;
+          if (spinBtn) spinBtn.disabled = false;
+          if (spinLabel) spinLabel.innerText = this.t().gashaSpin;
 
           // 弹窗展示大奖
           sound.playJackpot();
@@ -3546,6 +3850,10 @@
           document.getElementById('reward-funfact').innerText = chosenText.desc;
 
           document.getElementById('reward-modal').classList.add('active');
+          if (isFirstGasha) {
+            const bText = tNow.badges.b_gasha1;
+            this.showToast(tNow.badgeAlert(bText.title, bText.desc), 'badge', 3200);
+          }
           speakText(tNow.rewardSpeech(chosenText.name), state.lang);
         }, 600);
       }
@@ -3561,6 +3869,7 @@
           const isUnlocked = state.unlockedStickers.has(s.id);
           if (isUnlocked) unlockedNum++;
           const sText = t.stickers[s.id] || s;
+          const rarityLabel = (t.rarityShort && t.rarityShort[s.rarity]) || s.rarity.toUpperCase();
 
           const card = document.createElement('div');
           card.className = `sticker-card ${isUnlocked ? '' : 'locked'}`;
@@ -3569,7 +3878,7 @@
             <div class="sticker-icon">${isUnlocked ? s.icon : '❓'}</div>
             <div class="sticker-name">${isUnlocked ? sText.name : t.stickerLocked}</div>
             <div class="sticker-rarity rarity-${s.rarity}">
-              ${s.rarity.toUpperCase()}
+              ${rarityLabel}
             </div>
           `;
 

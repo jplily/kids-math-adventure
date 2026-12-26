@@ -68,6 +68,15 @@ window.I18N = {
       epic: '🟣 史诗宝物',
       legend: '🟡 传说奇迹！'
     },
+    rarityShort: {
+      common: '普通',
+      rare: '稀有',
+      epic: '史诗',
+      legend: '传说'
+    },
+    helperTitleHintItems: '🍎 实物分步动画演示',
+    helperTitleHintTenFrame: '🔟 十格阵分步动画演示',
+    btnSpinning: '抽蛋中...',
     titles: [
       '🌟 数学小新星 Lv.1',
       '🎈 智慧小学者 Lv.2',
@@ -240,6 +249,15 @@ window.I18N = {
       epic: '🟣 Epic Treasure',
       legend: '🟡 Legendary!'
     },
+    rarityShort: {
+      common: 'Common',
+      rare: 'Rare',
+      epic: 'Epic',
+      legend: 'Legend'
+    },
+    helperTitleHintItems: '🍎 Step-by-Step Visual Demo',
+    helperTitleHintTenFrame: '🔟 Ten-Frame Step Demo',
+    btnSpinning: 'Spinning...',
     titles: [
       '🌟 Math Rookie Lv.1',
       '🎈 Little Scholar Lv.2',
@@ -408,6 +426,15 @@ window.I18N = {
       epic: '🟣 スーパーレア',
       legend: '🟡 レジェンド！'
     },
+    rarityShort: {
+      common: 'ノーマル',
+      rare: 'レア',
+      epic: 'Sレア',
+      legend: '伝説'
+    },
+    helperTitleHintItems: '🍎 イラストのステップ解説',
+    helperTitleHintTenFrame: '🔟 テンフレームのステップ解説',
+    btnSpinning: 'ガチャ中...',
     titles: [
       '🌟 さんすうルーキー Lv.1',
       '🎈 ものしりキッズ Lv.2',
