@@ -182,7 +182,7 @@ window.I18N = {
 
   en: {
     htmlLang: 'en-US',
-    ttsVoice: 'en-US-JennyNeural',
+    ttsVoice: 'en-US-AvaNeural',
     ttsRate: '-8%',
     pageTitle: 'Kids Math Adventure',
     defaultName: 'Smart Kid',
@@ -272,20 +272,20 @@ window.I18N = {
       'Go, go, math hero! You can do it!'
     ],
     praises: [
-      "Awesome! That's completely right!",
+      'Awesome! You got it right!',
       "Wow, you're a little math genius!",
-      'Amazing, combo bonus!',
-      'Smart kid, fast and accurate!'
+      'Amazing! Bonus points for your streak!',
+      "Way to go! So fast and smart!"
     ],
     encourageText: 'No worries! Count again or tap "💡 Hint" for help!',
     encourageSpeech: "No worries, let's count carefully and try again!",
     badgeAlert: (title, desc) => `🎉 New Badge Unlocked: [${title}]!\n${desc}`,
-    rewardSpeech: (name) => `Congratulations! You got ${name}!`,
+    rewardSpeech: (name) => `Congratulations! You got the ${name}!`,
     stickerSpeech: (name, desc) => `${name}. ${desc}`,
     problemSpeech: (a, op, b) => `What is ${a} ${op === '+' ? 'plus' : 'minus'} ${b}?`,
     hintAddCarry: (a, need, rem, ans) => `Make-10 tip: ${a} + ${need} makes 10, then 10 + ${rem} = ${ans}!`,
     hintAddNoCarry: (a, onesA, b, onesSum, ans) => `Add ones first: ${onesA} + ${b} = ${onesSum}, plus 10 makes ${ans}!`,
-    hintAddSimple: (a, b) => `Count the ${a} items and ${b} items together to find the answer!`,
+    hintAddSimple: (a, b) => `Count ${a} and ${b} all together to find the answer!`,
     hintSubBorrow: (a, b, rem10, ones, ans) => `Break-10 tip: 10 minus ${b} is ${rem10}, plus ${ones} equals ${ans}!`,
     hintSubNoBorrow: (a, onesA, b, onesRem, ans) => `Subtract ones first: ${onesA} - ${b} = ${onesRem}, plus 10 makes ${ans}!`,
     hintSubSimple: (a, b) => `Start with ${a} and take away ${b}. How many are left?`,
@@ -336,7 +336,7 @@ window.I18N = {
       s9: { name: 'Little Dragon', desc: 'Roar! Breathing tiny sparks of wisdom!' },
       s10: { name: 'Rainbow Unicorn', desc: 'Riding a rainbow to bring you luck!' },
       s11: { name: 'Dream Castle', desc: 'A math castle for a clever kid!' },
-      s12: { name: 'Space Rocket', desc: '3, 2, 1, blast off to full marks!' },
+      s12: { name: 'Space Rocket', desc: '3, 2, 1, blast off to a perfect score!' },
       s13: { name: 'Golden Crown', desc: 'Super ruler of the Math Kingdom!' },
       s14: { name: 'Mystery Alien', desc: 'A super brain from outer space!' },
       s15: { name: 'Sparkling Diamond', desc: 'Shining bright just like your mind!' },
@@ -452,7 +452,7 @@ window.I18N = {
       'すごい！大正解だよ！',
       'わあ、さんすうの天才だね！',
       'やったね、れんぞくボーナス！',
-      'かしこいね、早くて正確だよ！'
+      'すごいね！早くてバッチリだよ！'
     ],
     encourageText: 'だいじょうぶ！もういちど数えるか「💡ヒント」をおしてみてね！',
     encourageSpeech: 'だいじょうぶ、もういちどゆっくり数えてみようね！',
@@ -515,7 +515,7 @@ window.I18N = {
       s11: { name: 'ゆめのおしろ', desc: 'かしこいキミのさんすうのお城！' },
       s12: { name: 'うちゅうロケット', desc: '3、2、1、まんてんへ発射！' },
       s13: { name: 'かがやく王冠', desc: 'さんすう王国のスーパー王さま！' },
-      s14: { name: 'ふしぎな宇宙人', desc: '宇宙からきたスーパー頭脳！' },
+      s14: { name: 'ふしぎな宇宙人', desc: '宇宙からきた、スーパーてんさい！' },
       s15: { name: 'きらめくダイヤ', desc: 'キミのひらめきみたいにキラキラ！' },
       s16: { name: 'ちいさなイルカ', desc: 'さんすうの海を元気にジャンプ！' },
       s17: { name: 'まほうのほうき', desc: 'むずかしい問題もひと掃きだよ！' },
