@@ -23,6 +23,10 @@ window.I18N = {
     mascotWelcome: '点击算一算，做对有金币哦！',
     helperTitleItems: '🍎 实物点一点数数（点一下会亮起哦）',
     helperTitleTenFrame: '🔟 凑十法必备：十格阵',
+    helperTitleMental: '🧠 口算挑战：先在脑海里算一算~',
+    showHelperBtn: '👀 显示提示图',
+    hideHelperBtn: '🙈 隐藏提示图',
+    visualSubLegend: (a, b) => `共 ${a} 个 · 划掉 ${b} 个`,
     toggleToTenFrame: '切换十格阵',
     toggleToItems: '切换实物水果',
     btnSpeak: '读题',
@@ -89,6 +93,11 @@ window.I18N = {
       '认真观察，点一点小水果数数看~',
       '做对这道题，又可以攒金币啦！',
       '加油小能手，你可以的！'
+    ],
+    mentalCheers: [
+      '不用数水果，试着用小脑袋直接算出来！',
+      '太棒啦！挑战一下纯口算吧！',
+      '想不出来也可以点“显示提示图”哦~'
     ],
     praises: [
       '太棒啦！完全正确！',
@@ -204,6 +213,10 @@ window.I18N = {
     mascotWelcome: 'Solve the math to earn shiny coins!',
     helperTitleItems: '🍎 Tap items to count together!',
     helperTitleTenFrame: '🔟 Ten-Frame Helper',
+    helperTitleMental: '🧠 Mental math: try it in your head first!',
+    showHelperBtn: '👀 Show Helper',
+    hideHelperBtn: '🙈 Hide Helper',
+    visualSubLegend: (a, b) => `${a} total · cross out ${b}`,
     toggleToTenFrame: 'Ten-Frame',
     toggleToItems: 'Visual Items',
     btnSpeak: 'Read',
@@ -270,6 +283,11 @@ window.I18N = {
       'Tap the little fruits to count along~',
       'Solve this one to win more coins!',
       'Go, go, math hero! You can do it!'
+    ],
+    mentalCheers: [
+      'Try solving it in your head first!',
+      'Awesome! Give pure mental math a try!',
+      'Need a peek? Tap "Show Helper" anytime!'
     ],
     praises: [
       'Awesome! You got it right!',
@@ -381,6 +399,10 @@ window.I18N = {
     mascotWelcome: 'さんすうをといてコインを集めよう！',
     helperTitleItems: '🍎 イラストをタップして数えてみよう！',
     helperTitleTenFrame: '🔟 10のまとまり（テンフレーム）',
+    helperTitleMental: '🧠 暗算チャレンジ！あたまの中で考えよう',
+    showHelperBtn: '👀 ヒント図を見る',
+    hideHelperBtn: '🙈 図をかくす',
+    visualSubLegend: (a, b) => `ぜんぶで ${a}こ · ${b}こ けす`,
     toggleToTenFrame: 'テンフレームへ',
     toggleToItems: 'イラストへ',
     btnSpeak: 'よみあげ',
@@ -447,6 +469,11 @@ window.I18N = {
       'フルーツをタップして数えてみよう〜',
       '正解したらコインがもらえるよ！',
       'がんばれ！さんすう名人！'
+    ],
+    mentalCheers: [
+      'イラストなしで、あたまの中でといてみよう！',
+      'すごい！暗算チャレンジだよ！',
+      'むずかしかったら「ヒント図を見る」をおしてね！'
     ],
     praises: [
       'すごい！大正解だよ！',

@@ -353,9 +353,40 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
       font-size: 13px;
       font-weight: 700;
       color: #7E22CE;
+    }
+    .visual-tool-wrapper.helper-collapsed {
+      padding: 10px 14px;
+      gap: 0;
+      background: #F5F3FF;
+    }
+    .visual-tool-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+    .visual-sub-legend-row {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .visual-sub-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+      font-size: 12px;
+      font-weight: 700;
     }
     .tool-toggle-btn {
       background: white;
@@ -393,11 +424,43 @@
     }
     .math-item {
       font-size: 32px;
+      line-height: 1.05;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       transition: transform 0.15s;
       position: relative;
     }
     .math-item:hover { transform: scale(1.2); }
+    .math-item.taken-away {
+      cursor: default;
+      pointer-events: none;
+    }
+    .math-item.taken-away:hover { transform: none; }
+    .math-item-glyph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .math-item.taken-away .math-item-glyph {
+      opacity: 0.36;
+      filter: grayscale(75%);
+    }
+    .math-item.taken-away::before {
+      content: '';
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      top: 50%;
+      height: 3.5px;
+      background: #EF4444;
+      border-radius: 999px;
+      transform: translateY(-50%) rotate(-38deg);
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.92);
+      z-index: 2;
+      pointer-events: none;
+    }
     .math-item.counted {
       filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.8));
       transform: scale(1.15);
@@ -453,6 +516,25 @@
     .dot.red { background: linear-gradient(135deg, #EF4444, #F87171); box-shadow: 0 2px 4px rgba(239, 68, 68, 0.4); }
     .dot.blue { background: linear-gradient(135deg, #3B82F6, #60A5FA); box-shadow: 0 2px 4px rgba(59, 130, 246, 0.4); }
     .dot.amber { background: linear-gradient(135deg, #F59E0B, #FBBF24); box-shadow: 0 2px 4px rgba(245, 158, 11, 0.4); }
+    .dot.taken-away {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1.5px dashed rgba(239, 68, 68, 0.55);
+      box-shadow: none;
+      transform: scale(0.9);
+      position: relative;
+    }
+    .dot.taken-away::after {
+      content: '';
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      top: 50%;
+      height: 2.5px;
+      background: #DC2626;
+      border-radius: 999px;
+      transform: translateY(-50%) rotate(-45deg);
+      box-shadow: 0 0 0 1.2px rgba(255, 255, 255, 0.92);
+    }
     @keyframes popDot { from { transform: scale(0); } to { transform: scale(1); } }
 
     /* ================= 动态提示动画舞台 ================= */
@@ -1611,7 +1693,10 @@
         <div class="visual-tool-wrapper" id="visual-helper-box">
           <div class="visual-tool-header">
             <span id="helper-title">🍎 实物点一点数数（点一下会亮起哦）</span>
-            <button class="tool-toggle-btn" id="toggle-helper-mode">切换十格阵</button>
+            <div class="visual-tool-actions">
+              <button class="tool-toggle-btn" id="peek-helper-btn" type="button" style="display: none;">👀 显示提示图</button>
+              <button class="tool-toggle-btn" id="toggle-helper-mode" type="button">切换十格阵</button>
+            </div>
           </div>
           
           <!-- 实物点数容器 -->
@@ -2236,6 +2321,8 @@
         this.currentMode = 'within10_visual'; // 题目模式
         this.inputMode = 'choice'; // 'choice' 或 'keypad'
         this.helperMode = 'items'; // 'items' 实物 或 'tenframe' 十格阵
+        this.helperRevealed = false; // 口算模式下默认隐藏教具，仅本题按需展开
+        this.recentProblemKeys = []; // 近 6 题防重窗口
         this.combo = 0;
         this.currentProblem = null;
         this.userEnteredAnswer = '';
@@ -2325,8 +2412,7 @@
         });
 
         // 教具与控制按钮
-        setText('helper-title', this.helperMode === 'tenframe' ? t.helperTitleTenFrame : t.helperTitleItems);
-        setText('toggle-helper-mode', this.helperMode === 'tenframe' ? t.toggleToItems : t.toggleToTenFrame);
+        this.syncHelperVisibility();
         setText('speak-btn-text', t.btnSpeak);
         setText('hint-btn-text', t.btnHint);
         if (t.hintAnim) {
@@ -2382,7 +2468,7 @@
         }
         if (this.currentProblem) {
           this.renderVisualHelpers();
-          this.mascotSpeechEl.innerText = t.cheers[Math.floor(Math.random() * t.cheers.length)];
+          this.mascotSpeechEl.innerText = this.pickCheerMessage(t);
           clearTimeout(this.autoSpeechTimer);
           if (announce && this.autoSpeech && this.activeTab === 'view-play' && document.getElementById('pref-auto-speech').checked) {
             this.readProblemAloud();
@@ -2408,6 +2494,9 @@
 
         this.visualItemsContainer = document.getElementById('visual-items-container');
         this.tenFrameContainer = document.getElementById('ten-frame-container');
+        this.peekHelperBtn = document.getElementById('peek-helper-btn');
+        this.toggleHelperBtn = document.getElementById('toggle-helper-mode');
+        this.helperTitleEl = document.getElementById('helper-title');
         this.optionsContainer = document.getElementById('options-container');
         this.keypadContainer = document.getElementById('keypad-container');
         this.helperBox = document.getElementById('visual-helper-box');
@@ -2478,23 +2567,24 @@
           });
         });
 
+        // 口算模式按需显示/隐藏提示图
+        if (this.peekHelperBtn) {
+          this.peekHelperBtn.addEventListener('click', () => {
+            this.helperRevealed = !this.helperRevealed;
+            this.syncHelperVisibility();
+            if (this.helperRevealed && this.currentProblem) {
+              this.renderVisualHelpers();
+            }
+            sound.playPop();
+          });
+        }
+
         // 切换教具展示 (实物 vs 十格阵)
-        document.getElementById('toggle-helper-mode').addEventListener('click', () => {
-          const t = this.t();
+        this.toggleHelperBtn.addEventListener('click', () => {
           this.closeHintAnimation();
-          if (this.helperMode === 'items') {
-            this.helperMode = 'tenframe';
-            document.getElementById('toggle-helper-mode').innerText = t.toggleToItems;
-            document.getElementById('helper-title').innerText = t.helperTitleTenFrame;
-            this.visualItemsContainer.style.display = 'none';
-            this.tenFrameContainer.style.display = 'flex';
-          } else {
-            this.helperMode = 'items';
-            document.getElementById('toggle-helper-mode').innerText = t.toggleToTenFrame;
-            document.getElementById('helper-title').innerText = t.helperTitleItems;
-            this.visualItemsContainer.style.display = 'flex';
-            this.tenFrameContainer.style.display = 'none';
-          }
+          this.helperMode = this.helperMode === 'items' ? 'tenframe' : 'items';
+          if (this.isMentalMode()) this.helperRevealed = true;
+          this.syncHelperVisibility();
           this.renderVisualHelpers();
           sound.playPop();
         });
@@ -2716,8 +2806,105 @@
         });
       }
 
-      /* 题目生成器 */
+      isMentalMode() {
+        return this.currentMode === 'within10_pure';
+      }
+
+      pickCheerMessage(t = this.t()) {
+        const pool = (this.isMentalMode() && !this.helperRevealed && t.mentalCheers)
+          ? t.mentalCheers
+          : t.cheers;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      syncHelperVisibility(hintKind = null) {
+        const t = this.t();
+        const mental = this.isMentalMode();
+        const collapsed = mental && !this.helperRevealed && !this.hintActive;
+
+        if (this.helperBox) {
+          this.helperBox.classList.toggle('helper-collapsed', collapsed);
+        }
+
+        if (this.hintActive) {
+          const isTfHint = hintKind === 'add_carry' || hintKind === 'add_no_carry' || hintKind === 'sub_borrow' || hintKind === 'sub_no_borrow';
+          if (this.helperTitleEl) {
+            this.helperTitleEl.innerText = isTfHint ? (t.helperTitleHintTenFrame || t.helperTitleTenFrame) : (t.helperTitleHintItems || t.helperTitleItems);
+          }
+          if (this.peekHelperBtn) this.peekHelperBtn.style.display = 'none';
+          if (this.toggleHelperBtn) {
+            this.toggleHelperBtn.style.display = 'inline-flex';
+            this.toggleHelperBtn.innerText = this.helperMode === 'tenframe' ? t.toggleToItems : t.toggleToTenFrame;
+          }
+          this.visualItemsContainer.style.display = 'none';
+          this.tenFrameContainer.style.display = 'none';
+          return;
+        }
+
+        if (collapsed) {
+          if (this.helperTitleEl) this.helperTitleEl.innerText = t.helperTitleMental;
+          if (this.peekHelperBtn) {
+            this.peekHelperBtn.style.display = 'inline-flex';
+            this.peekHelperBtn.innerText = t.showHelperBtn;
+          }
+          if (this.toggleHelperBtn) this.toggleHelperBtn.style.display = 'none';
+          this.visualItemsContainer.style.display = 'none';
+          this.tenFrameContainer.style.display = 'none';
+          return;
+        }
+
+        if (this.helperTitleEl) {
+          this.helperTitleEl.innerText = this.helperMode === 'tenframe' ? t.helperTitleTenFrame : t.helperTitleItems;
+        }
+        if (this.peekHelperBtn) {
+          if (mental) {
+            this.peekHelperBtn.style.display = 'inline-flex';
+            this.peekHelperBtn.innerText = t.hideHelperBtn;
+          } else {
+            this.peekHelperBtn.style.display = 'none';
+          }
+        }
+        if (this.toggleHelperBtn) {
+          this.toggleHelperBtn.style.display = 'inline-flex';
+          this.toggleHelperBtn.innerText = this.helperMode === 'tenframe' ? t.toggleToItems : t.toggleToTenFrame;
+        }
+        this.visualItemsContainer.style.display = this.helperMode === 'tenframe' ? 'none' : 'flex';
+        this.tenFrameContainer.style.display = this.helperMode === 'tenframe' ? 'flex' : 'none';
+      }
+
+      /* 题目生成器（带近 6 题防重窗口） */
       generateProblem() {
+        const lastKey = this.recentProblemKeys.length
+          ? this.recentProblemKeys[this.recentProblemKeys.length - 1]
+          : null;
+        const recentSet = new Set(this.recentProblemKeys);
+        let candidate = null;
+        let candidateKey = '';
+
+        for (let attempt = 0; attempt < 24; attempt++) {
+          const p = this.generateRawProblem();
+          const key = `${p.numA}${p.op}${p.numB}`;
+          if (!recentSet.has(key)) {
+            candidate = p;
+            candidateKey = key;
+            break;
+          }
+          if (!candidate || (candidateKey === lastKey && key !== lastKey)) {
+            candidate = p;
+            candidateKey = key;
+          }
+        }
+
+        if (candidateKey) {
+          this.recentProblemKeys.push(candidateKey);
+          if (this.recentProblemKeys.length > 6) {
+            this.recentProblemKeys.shift();
+          }
+        }
+        return candidate;
+      }
+
+      generateRawProblem() {
         let op = '+';
         let numA = 1, numB = 1, ans = 2;
         
@@ -2773,13 +2960,18 @@
               numB = Math.floor(Math.random() * (maxB - minB + 1)) + minB;
               ans = numA + numB;
             } else {
-              // 11-4, 15-8 等退位减法
-              ans = Math.floor(Math.random() * 8) + 2; // 差 2~9
-              numB = Math.floor(Math.random() * 7) + 3; // 减数 3~9
-              numA = ans + numB;
-              if (numA < 11 || numA > 18) {
-                numA = 13; numB = 5; ans = 8;
+              // 均匀枚举全部 36 道 20以内退位减法题（11-2 至 18-9，零兜底偏差）
+              const borrowFacts = [];
+              for (let a = 11; a <= 18; a++) {
+                const ones = a - 10;
+                for (let b = ones + 1; b <= 9; b++) {
+                  borrowFacts.push([a, b]);
+                }
               }
+              const [pickedA, pickedB] = borrowFacts[Math.floor(Math.random() * borrowFacts.length)];
+              numA = pickedA;
+              numB = pickedB;
+              ans = numA - numB;
             }
             break;
           }
@@ -2790,7 +2982,7 @@
             const randomMode = modes[Math.floor(Math.random() * modes.length)];
             const oldMode = this.currentMode;
             this.currentMode = randomMode;
-            const res = this.generateProblem();
+            const res = this.generateRawProblem();
             this.currentMode = oldMode;
             return res;
           }
@@ -2808,6 +3000,7 @@
         clearTimeout(this.autoSpeechTimer);
         this.pendingNextProblem = false;
         this.isSubmitting = false;
+        this.helperRevealed = false;
         this.closeHintAnimation();
         this.currentProblem = this.generateProblem();
         this.userEnteredAnswer = '';
@@ -2820,15 +3013,15 @@
         this.opSymbolEl.innerText = this.currentProblem.op;
         this.numBEl.innerText = this.currentProblem.numB;
 
-        // 渲染实物与十格阵教具
+        // 渲染实物与十格阵教具，并按模式同步可见性（口算模式默认脱手）
         this.renderVisualHelpers();
+        this.syncHelperVisibility();
 
         // 渲染选项按钮
         this.renderOptions();
 
         // 吉祥物发言
-        const cheers = this.t().cheers;
-        this.mascotSpeechEl.innerText = cheers[Math.floor(Math.random() * cheers.length)];
+        this.mascotSpeechEl.innerText = this.pickCheerMessage();
         this.mascotFaceEl.innerText = ['🐥', '🐰', '🦁', '🐼', '🦊'][Math.floor(Math.random() * 5)];
 
         // 自动语音朗读题目（仅在答题页生效）
@@ -2849,44 +3042,76 @@
 
         // 1. 实物数数
         this.visualItemsContainer.innerHTML = '';
-        const groupA = document.createElement('div');
-        groupA.className = 'item-group';
-        for (let i = 0; i < numA; i++) {
-          const item = document.createElement('span');
-          item.className = 'math-item';
-          item.innerText = chosenEmoji;
-          item.addEventListener('click', () => {
-            item.classList.toggle('counted');
-            sound.playPop();
-          });
-          groupA.appendChild(item);
-        }
-        this.visualItemsContainer.appendChild(groupA);
+        if (op === '-') {
+          // 减法只画被减数 numA 个实物，将要拿走的后 numB 个原地划掉，避免误导为 numA + numB 个
+          const legendRow = document.createElement('div');
+          legendRow.className = 'visual-sub-legend-row';
+          const legend = document.createElement('span');
+          legend.className = 'visual-sub-legend';
+          legend.innerText = this.t().visualSubLegend(numA, numB);
+          legendRow.appendChild(legend);
+          this.visualItemsContainer.appendChild(legendRow);
 
-        const opBadge = document.createElement('div');
-        opBadge.style.fontSize = '24px';
-        opBadge.style.fontWeight = 'bold';
-        opBadge.style.color = op === '+' ? '#10B981' : '#EF4444';
-        opBadge.innerText = op === '+' ? this.t().opBadgeAdd : this.t().opBadgeSub;
-        this.visualItemsContainer.appendChild(opBadge);
-
-        const groupB = document.createElement('div');
-        groupB.className = 'item-group';
-        for (let i = 0; i < numB; i++) {
-          const item = document.createElement('span');
-          item.className = 'math-item';
-          item.innerText = chosenEmoji;
-          if (op === '-') {
-            item.style.opacity = '0.5';
-            item.style.filter = 'grayscale(80%)';
+          const group = document.createElement('div');
+          group.className = 'item-group';
+          const remainCount = numA - numB;
+          for (let i = 0; i < numA; i++) {
+            const item = document.createElement('span');
+            const isTaken = i >= remainCount;
+            item.className = isTaken ? 'math-item taken-away' : 'math-item';
+            if (isTaken) {
+              const glyph = document.createElement('span');
+              glyph.className = 'math-item-glyph';
+              glyph.innerText = chosenEmoji;
+              item.appendChild(glyph);
+              item.setAttribute('data-taken', 'true');
+              item.setAttribute('aria-hidden', 'true');
+            } else {
+              item.innerText = chosenEmoji;
+              item.addEventListener('click', () => {
+                item.classList.toggle('counted');
+                sound.playPop();
+              });
+            }
+            group.appendChild(item);
           }
-          item.addEventListener('click', () => {
-            item.classList.toggle('counted');
-            sound.playPop();
-          });
-          groupB.appendChild(item);
+          this.visualItemsContainer.appendChild(group);
+        } else {
+          const groupA = document.createElement('div');
+          groupA.className = 'item-group';
+          for (let i = 0; i < numA; i++) {
+            const item = document.createElement('span');
+            item.className = 'math-item';
+            item.innerText = chosenEmoji;
+            item.addEventListener('click', () => {
+              item.classList.toggle('counted');
+              sound.playPop();
+            });
+            groupA.appendChild(item);
+          }
+          this.visualItemsContainer.appendChild(groupA);
+
+          const opBadge = document.createElement('div');
+          opBadge.style.fontSize = '24px';
+          opBadge.style.fontWeight = 'bold';
+          opBadge.style.color = '#10B981';
+          opBadge.innerText = this.t().opBadgeAdd;
+          this.visualItemsContainer.appendChild(opBadge);
+
+          const groupB = document.createElement('div');
+          groupB.className = 'item-group';
+          for (let i = 0; i < numB; i++) {
+            const item = document.createElement('span');
+            item.className = 'math-item';
+            item.innerText = chosenEmoji;
+            item.addEventListener('click', () => {
+              item.classList.toggle('counted');
+              sound.playPop();
+            });
+            groupB.appendChild(item);
+          }
+          this.visualItemsContainer.appendChild(groupB);
         }
-        this.visualItemsContainer.appendChild(groupB);
 
         // 2. 十格阵 (Ten-Frame) 渲染
         const frame1 = document.getElementById('frame-1');
@@ -2933,11 +3158,7 @@
           for (let i = 0; i < numA; i++) {
             const targetCell = i < 10 ? cells1[i] : cells2[i - 10];
             const d = document.createElement('div');
-            d.className = 'dot red';
-            if (i >= numA - numB) {
-              d.style.opacity = '0.3';
-              d.style.transform = 'scale(0.7)';
-            }
+            d.className = i >= numA - numB ? 'dot red taken-away' : 'dot red';
             targetCell.appendChild(d);
           }
         }
@@ -3052,22 +3273,11 @@
       closeHintAnimation() {
         this.stopHintTimers();
         this.hintActive = false;
-        const t = this.t();
-        const helperTitleEl = document.getElementById('helper-title');
-        if (helperTitleEl) {
-          helperTitleEl.innerText = this.helperMode === 'tenframe' ? t.helperTitleTenFrame : t.helperTitleItems;
-        }
         if (this.hintStageEl) this.hintStageEl.classList.remove('active');
         if (this.hintBtnEl) this.hintBtnEl.classList.remove('hint-active');
         if (this.hintSceneEl) this.hintSceneEl.innerHTML = '';
         if (this.hintEqStepsEl) this.hintEqStepsEl.innerHTML = '';
-        if (this.helperMode === 'tenframe') {
-          this.visualItemsContainer.style.display = 'none';
-          this.tenFrameContainer.style.display = 'flex';
-        } else {
-          this.visualItemsContainer.style.display = 'flex';
-          this.tenFrameContainer.style.display = 'none';
-        }
+        this.syncHelperVisibility();
       }
 
       scheduleHint(runId, delay, fn) {
@@ -3193,21 +3403,14 @@
         this.mascotSpeechEl.innerText = info.msg;
         speakText(info.msg, state.lang);
 
-        // 打开动画舞台并隐藏静态教具
+        // 打开动画舞台并隐藏静态教具（若在口算模式下也会临时掀开辅助框）
         this.stopHintTimers();
         const runId = this.hintRunId;
         this.hintActive = true;
-        this.visualItemsContainer.style.display = 'none';
-        this.tenFrameContainer.style.display = 'none';
+        this.syncHelperVisibility(info.kind);
         this.hintStageEl.classList.add('active');
         this.hintBtnEl.classList.add('hint-active');
         this.hintStrategyPillEl.innerText = `💡 ${info.label}`;
-        const helperTitleEl = document.getElementById('helper-title');
-        if (helperTitleEl) {
-          const tNow = this.t();
-          const isTfHint = info.kind === 'add_carry' || info.kind === 'add_no_carry' || info.kind === 'sub_borrow' || info.kind === 'sub_no_borrow';
-          helperTitleEl.innerText = isTfHint ? (tNow.helperTitleHintTenFrame || tNow.helperTitleTenFrame) : (tNow.helperTitleHintItems || tNow.helperTitleItems);
-        }
         this.hintReplayBtnEl.innerText = `🔄 ${this.t().hintAnim.replay}`;
         this.hintCloseBtnEl.innerText = `✕ ${this.t().hintAnim.close}`;
         this.hintSceneEl.innerHTML = '';

@@ -69,7 +69,7 @@ for (let a = 11; a <= 18; a++) for (let b = 1; b <= 19 - a; b++) add(a, '+', b);
 for (let a = 12; a <= 19; a++) for (let b = 1; b <= (a % 10); b++) add(a, '-', b);
 for (let a = 6; a <= 9; a++) for (let b = 10 - a + 1; b <= 9; b++) add(a, '+', b);
 for (let ans = 2; ans <= 9; ans++) {
-  for (let b = 3; b <= 9; b++) {
+  for (let b = 2; b <= 9; b++) {
     const a = ans + b;
     if (a >= 11 && a <= 18) add(a, '-', b);
   }
