@@ -349,6 +349,8 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* 实物数数区 */
@@ -433,7 +435,480 @@
     }
     .dot.red { background: linear-gradient(135deg, #EF4444, #F87171); box-shadow: 0 2px 4px rgba(239, 68, 68, 0.4); }
     .dot.blue { background: linear-gradient(135deg, #3B82F6, #60A5FA); box-shadow: 0 2px 4px rgba(59, 130, 246, 0.4); }
+    .dot.amber { background: linear-gradient(135deg, #F59E0B, #FBBF24); box-shadow: 0 2px 4px rgba(245, 158, 11, 0.4); }
     @keyframes popDot { from { transform: scale(0); } to { transform: scale(1); } }
+
+    /* ================= 动态提示动画舞台 ================= */
+    .tool-pill.hint-active {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border-color: #F59E0B;
+      color: #92400E;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25);
+    }
+
+    .hint-anim-stage {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2.5px solid #C084FC;
+      border-radius: 16px;
+      padding: 12px 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(126, 34, 206, 0.12);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .hint-anim-stage.active { display: flex; }
+
+    .hint-anim-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hint-strategy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #7C3AED, #A855F7);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+    }
+    .hint-topbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .hint-mini-btn {
+      border: 1.5px solid #E9D5FF;
+      background: #FAF5FF;
+      color: #6B21A8;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hint-mini-btn:hover { background: #F3E8FF; border-color: #C084FC; }
+    .hint-mini-btn:active { transform: scale(0.95); }
+
+    .hint-anim-caption {
+      background: #FFFBEB;
+      border: 1.5px solid #FDE68A;
+      color: #92400E;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 12px;
+      text-align: center;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .hint-anim-caption.pulse {
+      animation: captionPulse 0.35s ease;
+    }
+    @keyframes captionPulse {
+      0% { transform: scale(0.97); background: #FEF3C7; }
+      55% { transform: scale(1.02); background: #FEF08A; }
+      100% { transform: scale(1); background: #FFFBEB; }
+    }
+
+    .hint-scene {
+      position: relative;
+      width: 100%;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 6px 8px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #FAF5FF 100%);
+      border-radius: 14px;
+    }
+
+    /* 实物数数动画 */
+    .hint-items-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+      position: relative;
+    }
+    .hint-items-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 12px 10px;
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s, background 0.35s, box-shadow 0.35s;
+      max-width: 100%;
+    }
+    .hint-items-group.glow-a {
+      border-color: #60A5FA;
+      background: #EFF6FF;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.16);
+    }
+    .hint-items-group.glow-merged {
+      border-color: #10B981;
+      background: #ECFDF5;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.22);
+    }
+    .hint-plus-sep {
+      font-size: 26px;
+      font-weight: 900;
+      color: #FF6B6B;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .hint-plus-sep.fade {
+      opacity: 0;
+      transform: scale(0.4);
+      width: 0;
+      overflow: hidden;
+      margin: 0 -6px;
+    }
+    .hint-count-item {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      line-height: 1.1;
+      width: 36px;
+      height: 36px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, filter 0.3s ease;
+    }
+    .hint-count-item.is-counting {
+      transform: scale(1.26) translateY(-5px);
+      filter: drop-shadow(0 4px 8px rgba(245, 158, 11, 0.55));
+    }
+    .hint-count-item.is-counted {
+      transform: scale(1.06);
+    }
+    .hint-count-item.is-leaving {
+      animation: wiggleOut 0.45s ease;
+      filter: grayscale(70%);
+    }
+    .hint-count-item.is-ghost {
+      opacity: 0.18;
+      transform: scale(0.75);
+    }
+    @keyframes wiggleOut {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-12deg) scale(1.1); }
+      75% { transform: rotate(12deg) scale(1.1); }
+    }
+    .hint-num-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.4);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .hint-num-badge.show {
+      animation: badgePop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .hint-num-badge.green {
+      background: linear-gradient(135deg, #10B981, #059669);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+    }
+    @keyframes badgePop {
+      0% { transform: translateX(-50%) scale(0); opacity: 0; }
+      70% { transform: translateX(-50%) scale(1.22); opacity: 1; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    .hint-taken-tray {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 90px;
+      min-height: 62px;
+      padding: 6px 10px;
+      background: #FEF2F2;
+      border: 2px dashed #FCA5A5;
+      border-radius: 14px;
+      transition: all 0.3s ease;
+    }
+    .hint-taken-tray.highlight {
+      border-color: #EF4444;
+      background: #FEE2E2;
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.16);
+    }
+    .hint-taken-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #DC2626;
+      white-space: nowrap;
+    }
+    .hint-taken-slots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 28px;
+    }
+    .hint-taken-item {
+      font-size: 22px;
+      opacity: 0.72;
+      animation: popDot 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 十格阵动画 */
+    .hint-tf-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .hint-tf-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .hint-tf-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #EEF2FF;
+      color: #4338CA;
+      border: 1.5px solid #C7D2FE;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+    .hint-tf-tag.full {
+      background: linear-gradient(135deg, #F59E0B, #FBBF24);
+      color: #78350F;
+      border-color: #D97706;
+      animation: badgePopSimple 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+    }
+    .hint-tf-tag.keep {
+      background: #DCFCE7;
+      color: #15803D;
+      border-color: #86EFAC;
+    }
+    @keyframes badgePopSimple {
+      0% { transform: scale(0.8); }
+      60% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .hint-tf-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 34px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 4px;
+      padding: 6px;
+      background: #FFFFFF;
+      border: 3px solid #6366F1;
+      border-radius: 11px;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.14);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+    }
+    .hint-tf-grid.glow-full {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.28), 0 6px 16px rgba(245, 158, 11, 0.22);
+    }
+    .hint-tf-grid.glow-focus {
+      border-color: #10B981;
+      background: #ECFDF5;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+    }
+    .hint-tf-cell {
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .hint-tf-cell.need-slot {
+      border: 2px dashed #F59E0B;
+      background: #FEF3C7;
+      animation: slotPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes slotPulse {
+      0%, 100% { transform: scale(1); background: #FEF3C7; }
+      50% { transform: scale(1.06); background: #FDE68A; }
+    }
+    .hint-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hint-dot.red { background: linear-gradient(135deg, #EF4444, #F87171); box-shadow: 0 2px 5px rgba(239, 68, 68, 0.38); }
+    .hint-dot.blue { background: linear-gradient(135deg, #3B82F6, #60A5FA); box-shadow: 0 2px 5px rgba(59, 130, 246, 0.38); }
+    .hint-dot.amber { background: linear-gradient(135deg, #F59E0B, #FBBF24); box-shadow: 0 2px 5px rgba(245, 158, 11, 0.42); color: #78350F; }
+    .hint-dot.green-ring {
+      box-shadow: 0 0 0 3px #10B981, 0 2px 6px rgba(16, 185, 129, 0.45);
+      transform: scale(1.1);
+    }
+    .hint-dot.dim {
+      opacity: 0.22;
+      transform: scale(0.72);
+    }
+    .hint-dot.taken-mark {
+      opacity: 0.2;
+      transform: scale(0.72);
+      background: #CBD5E1;
+      box-shadow: none;
+    }
+    .hint-dot.pop-in {
+      animation: popDot 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hint-taken-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #FEF2F2;
+      border: 2px dashed #FCA5A5;
+      border-radius: 12px;
+      flex-wrap: wrap;
+      min-height: 38px;
+      min-width: 140px;
+    }
+    .hint-taken-dots {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 24px;
+      min-height: 20px;
+    }
+    .hint-taken-strip.highlight {
+      border-color: #EF4444;
+      background: #FEE2E2;
+    }
+    .hint-taken-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FCA5A5, #EF4444);
+      opacity: 0.72;
+      animation: popDot 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hint-taken-dot.amber {
+      background: linear-gradient(135deg, #FCD34D, #F59E0B);
+    }
+
+    /* 飞行圆点 / 飞行实物克隆 */
+    .hint-flying-node {
+      position: absolute;
+      pointer-events: none;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.2));
+    }
+
+    /* 底部步骤算式条 */
+    .hint-eq-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .hint-step-chip {
+      font-size: 13px;
+      font-weight: 800;
+      color: #64748B;
+      background: #F1F5F9;
+      border: 2px solid #E2E8F0;
+      padding: 5px 12px;
+      border-radius: 12px;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0.55;
+    }
+    .hint-step-chip.active {
+      opacity: 1;
+      color: #4338CA;
+      background: #EEF2FF;
+      border-color: #818CF8;
+      transform: scale(1.06);
+      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+    }
+    .hint-step-chip.done {
+      opacity: 0.95;
+      color: #1E293B;
+      background: #FFFBEB;
+      border-color: #FCD34D;
+    }
+    .hint-step-chip.result {
+      opacity: 1;
+      color: #065F46;
+      background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
+      border-color: #10B981;
+      font-size: 15px;
+      transform: scale(1.08);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+    .hint-step-arrow {
+      color: #94A3B8;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hint-anim-stage, .hint-anim-caption.pulse, .hint-tf-cell.need-slot, .hint-num-badge.show {
+        animation: none !important;
+      }
+      .hint-items-group, .hint-count-item, .hint-dot, .hint-step-chip {
+        transition-duration: 0.01ms !important;
+      }
+    }
 
     /* 选项或软键盘区 */
     .answer-section {
@@ -832,6 +1307,45 @@
       .stat-badge { padding: 4px 8px; font-size: 13px; }
       .lang-btn { font-size: 12px; padding: 4px 8px; }
       .icon-btn { width: 36px; height: 36px; font-size: 16px; }
+      main { padding: 12px 10px 96px; }
+      .question-card { padding: 16px 12px; }
+      .visual-tool-wrapper { padding: 10px 8px; gap: 8px; }
+      .hint-anim-stage { padding: 10px 8px 12px; gap: 8px; }
+      .hint-scene { padding: 10px 4px 8px; min-height: 98px; }
+      .hint-tf-row { gap: 6px; }
+      .hint-tf-grid {
+        grid-template-columns: repeat(5, 22px);
+        grid-template-rows: repeat(2, 22px);
+        gap: 2px;
+        padding: 3px;
+        border-width: 2px;
+      }
+      .hint-dot { width: 17px; height: 17px; font-size: 9px; }
+      .hint-count-item { font-size: 26px; width: 31px; height: 31px; }
+      .hint-eq-steps { gap: 4px; }
+      .hint-step-chip { font-size: 11px; padding: 4px 7px; white-space: nowrap; }
+      .hint-step-chip.result { font-size: 12px; }
+      .hint-step-arrow { font-size: 11px; }
+      nav.bottom-nav {
+        width: calc(100% - 16px);
+        max-width: 420px;
+        padding: 5px 6px;
+        gap: 4px;
+        justify-content: space-around;
+        border-radius: 24px;
+        bottom: 8px;
+      }
+      .nav-tab {
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 4px;
+        font-size: 11px;
+        border-radius: 18px;
+        white-space: nowrap;
+      }
+      .nav-tab .tab-icon { font-size: 18px; line-height: 1; }
     }
   </style>
 </head>
@@ -923,6 +1437,20 @@
           <div class="ten-frame-container" id="ten-frame-container" style="display: none;">
             <div class="ten-frame" id="frame-1"></div>
             <div class="ten-frame" id="frame-2"></div>
+          </div>
+
+          <!-- 动态提示动画舞台（点击“帮帮我”时播放分步计算动画） -->
+          <div class="hint-anim-stage" id="hint-anim-stage" aria-live="polite">
+            <div class="hint-anim-topbar">
+              <span class="hint-strategy-pill" id="hint-strategy-pill">💡 演示</span>
+              <div class="hint-topbar-actions">
+                <button class="hint-mini-btn" id="hint-replay-btn" type="button">🔄 重播</button>
+                <button class="hint-mini-btn" id="hint-close-btn" type="button">✕ 收起</button>
+              </div>
+            </div>
+            <div class="hint-anim-caption" id="hint-anim-caption"></div>
+            <div class="hint-scene" id="hint-scene"></div>
+            <div class="hint-eq-steps" id="hint-eq-steps"></div>
           </div>
         </div>
 
@@ -1196,6 +1724,40 @@
           gain.connect(this.ctx.destination);
           osc.start(this.ctx.currentTime + i * 0.06);
           osc.stop(this.ctx.currentTime + i * 0.06 + 0.4);
+        });
+      }
+      playTick(stepIdx = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5];
+        const freq = scale[Math.max(0, stepIdx) % scale.length];
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.09, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.14);
+      }
+      playChime() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        [783.99, 1046.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + i * 0.08);
+          gain.gain.setValueAtTime(0.11, this.ctx.currentTime + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + i * 0.08 + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + i * 0.08);
+          osc.stop(this.ctx.currentTime + i * 0.08 + 0.28);
         });
       }
     }
@@ -1477,6 +2039,9 @@
         this.soundFx = true;
         this.onlyAddition = false;
         this.onlySubtraction = false;
+        this.hintRunId = 0;
+        this.hintTimers = [];
+        this.hintActive = false;
 
         this.initDOMElements();
         this.bindEvents();
@@ -1524,6 +2089,10 @@
         setText('toggle-helper-mode', this.helperMode === 'tenframe' ? t.toggleToItems : t.toggleToTenFrame);
         setText('speak-btn-text', t.btnSpeak);
         setText('hint-btn-text', t.btnHint);
+        if (t.hintAnim) {
+          setText('hint-replay-btn', `🔄 ${t.hintAnim.replay}`);
+          setText('hint-close-btn', `✕ ${t.hintAnim.close}`);
+        }
         const switchBtn = document.getElementById('switch-input-mode');
         if (switchBtn) {
           switchBtn.innerHTML = this.inputMode === 'keypad'
@@ -1568,6 +2137,9 @@
         this.renderStats();
         this.renderAlbum();
         this.renderBadges();
+        if (this.hintActive) {
+          this.closeHintAnimation();
+        }
         if (this.currentProblem) {
           this.renderVisualHelpers();
           this.mascotSpeechEl.innerText = t.cheers[Math.floor(Math.random() * t.cheers.length)];
@@ -1598,6 +2170,15 @@
         this.optionsContainer = document.getElementById('options-container');
         this.keypadContainer = document.getElementById('keypad-container');
         this.helperBox = document.getElementById('visual-helper-box');
+
+        this.hintBtnEl = document.getElementById('hint-btn');
+        this.hintStageEl = document.getElementById('hint-anim-stage');
+        this.hintStrategyPillEl = document.getElementById('hint-strategy-pill');
+        this.hintReplayBtnEl = document.getElementById('hint-replay-btn');
+        this.hintCloseBtnEl = document.getElementById('hint-close-btn');
+        this.hintCaptionEl = document.getElementById('hint-anim-caption');
+        this.hintSceneEl = document.getElementById('hint-scene');
+        this.hintEqStepsEl = document.getElementById('hint-eq-steps');
       }
 
       bindEvents() {
@@ -1638,6 +2219,7 @@
         // 切换教具展示 (实物 vs 十格阵)
         document.getElementById('toggle-helper-mode').addEventListener('click', () => {
           const t = this.t();
+          this.closeHintAnimation();
           if (this.helperMode === 'items') {
             this.helperMode = 'tenframe';
             document.getElementById('toggle-helper-mode').innerText = t.toggleToItems;
@@ -1684,9 +2266,16 @@
           sound.playPop();
         });
 
-        // 帮帮我按钮（提示）
-        document.getElementById('hint-btn').addEventListener('click', () => {
+        // 帮帮我按钮（提示 + 分步动画）
+        this.hintBtnEl.addEventListener('click', () => {
           this.giveHint();
+        });
+        this.hintReplayBtnEl.addEventListener('click', () => {
+          this.giveHint();
+        });
+        this.hintCloseBtnEl.addEventListener('click', () => {
+          sound.playPop();
+          this.closeHintAnimation();
         });
 
         // 软键盘输入处理
@@ -1870,10 +2459,13 @@
           }
         }
 
-        return { numA, numB, op, ans };
+        const emojis = ['🍎', '🍓', '🍌', '🥕', '⭐', '🎈', '🍭', '🍪'];
+        const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+        return { numA, numB, op, ans, emoji };
       }
 
       nextProblem() {
+        this.closeHintAnimation();
         this.currentProblem = this.generateProblem();
         this.userEnteredAnswer = '';
         this.answerSlotEl.innerText = '?';
@@ -1906,8 +2498,7 @@
       /* 渲染具象化辅助教具 */
       renderVisualHelpers() {
         const { numA, numB, op, ans } = this.currentProblem;
-        const emojis = ['🍎', '🍓', '🍌', '🥕', '⭐', '🎈', '🍭', '🍪'];
-        const chosenEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+        const chosenEmoji = this.currentProblem.emoji || '🍎';
 
         // 1. 实物数数
         this.visualItemsContainer.innerHTML = '';
@@ -2038,29 +2629,784 @@
         speakText(text, state.lang);
       }
 
-      /* 提供提示 */
-      giveHint() {
+      /* 提供提示（文字 + 语音 + 分步计算动画） */
+      getHintStrategy() {
         const { numA, numB, op, ans } = this.currentProblem;
         const t = this.t();
-        sound.playPop();
-        let hintMsg = '';
         if (op === '+') {
-          if (numA + numB > 10) {
-            const needFor10 = 10 - numA;
-            const remain = numB - needFor10;
-            hintMsg = t.hintAddCarry(numA, needFor10, remain, ans);
-          } else {
-            hintMsg = t.hintAddSimple(numA, numB);
+          if (numA + numB <= 10) {
+            return { kind: 'add_simple', msg: t.hintAddSimple(numA, numB), label: t.hintAnim.labelAddSimple };
           }
-        } else {
-          if (numA > 10) {
-            hintMsg = t.hintSubBorrow(numA, numB, 10 - numB, numA % 10, ans);
-          } else {
-            hintMsg = t.hintSubSimple(numA, numB);
+          if (numA < 10 && numB < 10) {
+            const need = 10 - numA;
+            const rem = numB - need;
+            return {
+              kind: 'add_carry',
+              need,
+              rem,
+              msg: t.hintAddCarry(numA, need, rem, ans),
+              label: t.hintAnim.labelAddCarry
+            };
           }
+          const big = numA >= 10 ? numA : numB;
+          const small = numA >= 10 ? numB : numA;
+          const onesA = big - 10;
+          const onesSum = onesA + small;
+          return {
+            kind: 'add_no_carry',
+            big,
+            small,
+            onesA,
+            onesSum,
+            msg: t.hintAddNoCarry(big, onesA, small, onesSum, ans),
+            label: t.hintAnim.labelAddNoCarry
+          };
         }
-        this.mascotSpeechEl.innerText = hintMsg;
-        speakText(hintMsg, state.lang);
+        if (numA <= 10) {
+          return { kind: 'sub_simple', msg: t.hintSubSimple(numA, numB), label: t.hintAnim.labelSubSimple };
+        }
+        const onesA = numA - 10;
+        if (onesA >= numB) {
+          const onesRem = onesA - numB;
+          return {
+            kind: 'sub_no_borrow',
+            onesA,
+            onesRem,
+            msg: t.hintSubNoBorrow(numA, onesA, numB, onesRem, ans),
+            label: t.hintAnim.labelSubNoBorrow
+          };
+        }
+        const rem10 = 10 - numB;
+        return {
+          kind: 'sub_borrow',
+          onesA,
+          rem10,
+          msg: t.hintSubBorrow(numA, numB, rem10, onesA, ans),
+          label: t.hintAnim.labelSubBorrow
+        };
+      }
+
+      stopHintTimers() {
+        this.hintRunId++;
+        this.hintTimers.forEach(id => clearTimeout(id));
+        this.hintTimers = [];
+        if (this.hintSceneEl) {
+          this.hintSceneEl.querySelectorAll('.hint-flying-node').forEach(el => el.remove());
+        }
+      }
+
+      closeHintAnimation() {
+        this.stopHintTimers();
+        this.hintActive = false;
+        if (this.hintStageEl) this.hintStageEl.classList.remove('active');
+        if (this.hintBtnEl) this.hintBtnEl.classList.remove('hint-active');
+        if (this.hintSceneEl) this.hintSceneEl.innerHTML = '';
+        if (this.hintEqStepsEl) this.hintEqStepsEl.innerHTML = '';
+        if (this.helperMode === 'tenframe') {
+          this.visualItemsContainer.style.display = 'none';
+          this.tenFrameContainer.style.display = 'flex';
+        } else {
+          this.visualItemsContainer.style.display = 'flex';
+          this.tenFrameContainer.style.display = 'none';
+        }
+      }
+
+      scheduleHint(runId, delay, fn) {
+        const id = setTimeout(() => {
+          if (runId !== this.hintRunId || !this.hintActive) return;
+          fn();
+        }, delay);
+        this.hintTimers.push(id);
+      }
+
+      setHintCaption(text) {
+        if (!this.hintCaptionEl) return;
+        this.hintCaptionEl.innerText = text;
+        this.hintCaptionEl.classList.remove('pulse');
+        void this.hintCaptionEl.offsetWidth;
+        this.hintCaptionEl.classList.add('pulse');
+      }
+
+      buildHintChips(items) {
+        this.hintEqStepsEl.innerHTML = '';
+        const chips = [];
+        items.forEach((txt, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('span');
+            arrow.className = 'hint-step-arrow';
+            arrow.innerText = '→';
+            this.hintEqStepsEl.appendChild(arrow);
+          }
+          const chip = document.createElement('span');
+          chip.className = 'hint-step-chip';
+          chip.innerText = txt;
+          this.hintEqStepsEl.appendChild(chip);
+          chips.push(chip);
+        });
+        return chips;
+      }
+
+      activateHintChip(chips, activeIdx, finalState = false) {
+        chips.forEach((chip, i) => {
+          chip.classList.remove('active', 'done', 'result');
+          if (i < activeIdx) chip.classList.add('done');
+          else if (i === activeIdx) chip.classList.add(finalState ? 'result' : 'active');
+        });
+      }
+
+      flyHintClone(runId, srcEl, dstEl, cloneNode, duration = 600, arcHeight = 36) {
+        if (runId !== this.hintRunId || !this.hintActive || !srcEl || !dstEl) return;
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || typeof cloneNode.animate !== 'function') return;
+
+        const sceneRect = this.hintSceneEl.getBoundingClientRect();
+        const srcRect = srcEl.getBoundingClientRect();
+        const dstRect = dstEl.getBoundingClientRect();
+        if (!sceneRect.width || !srcRect.width || !dstRect.width) return;
+
+        const startX = srcRect.left - sceneRect.left + srcRect.width / 2;
+        const startY = srcRect.top - sceneRect.top + srcRect.height / 2;
+        const endX = dstRect.left - sceneRect.left + dstRect.width / 2;
+        const endY = dstRect.top - sceneRect.top + dstRect.height / 2;
+        const dx = endX - startX;
+        const dy = endY - startY;
+
+        cloneNode.classList.add('hint-flying-node');
+        cloneNode.style.left = `${startX}px`;
+        cloneNode.style.top = `${startY}px`;
+        cloneNode.style.transform = 'translate(-50%, -50%)';
+        this.hintSceneEl.appendChild(cloneNode);
+
+        const anim = cloneNode.animate([
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 - arcHeight}px)) scale(1.24)`, opacity: 1, offset: 0.5 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)`, opacity: 0.95 }
+        ], {
+          duration,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards'
+        });
+        const cleanup = () => { if (cloneNode.parentNode) cloneNode.remove(); };
+        anim.onfinish = cleanup;
+        anim.oncancel = cleanup;
+        this.scheduleHint(runId, duration + 160, cleanup);
+      }
+
+      createHintTenFrame(tagText) {
+        const col = document.createElement('div');
+        col.className = 'hint-tf-col';
+        const tag = document.createElement('div');
+        tag.className = 'hint-tf-tag';
+        tag.innerText = tagText;
+        const grid = document.createElement('div');
+        grid.className = 'hint-tf-grid';
+        const cells = [];
+        for (let i = 0; i < 10; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'hint-tf-cell';
+          grid.appendChild(cell);
+          cells.push(cell);
+        }
+        col.appendChild(tag);
+        col.appendChild(grid);
+        return { col, tag, grid, cells };
+      }
+
+      createHintCountItem(emoji) {
+        const wrap = document.createElement('span');
+        wrap.className = 'hint-count-item';
+        const glyph = document.createElement('span');
+        glyph.innerText = emoji;
+        const badge = document.createElement('span');
+        badge.className = 'hint-num-badge';
+        wrap.appendChild(glyph);
+        wrap.appendChild(badge);
+        return { wrap, badge };
+      }
+
+      giveHint() {
+        const info = this.getHintStrategy();
+        const { numA, numB, ans } = this.currentProblem;
+        const emoji = this.currentProblem.emoji || '🍎';
+
+        sound.playPop();
+        this.mascotSpeechEl.innerText = info.msg;
+        speakText(info.msg, state.lang);
+
+        // 打开动画舞台并隐藏静态教具
+        this.stopHintTimers();
+        const runId = this.hintRunId;
+        this.hintActive = true;
+        this.visualItemsContainer.style.display = 'none';
+        this.tenFrameContainer.style.display = 'none';
+        this.hintStageEl.classList.add('active');
+        this.hintBtnEl.classList.add('hint-active');
+        this.hintStrategyPillEl.innerText = `💡 ${info.label}`;
+        this.hintReplayBtnEl.innerText = `🔄 ${this.t().hintAnim.replay}`;
+        this.hintCloseBtnEl.innerText = `✕ ${this.t().hintAnim.close}`;
+        this.hintSceneEl.innerHTML = '';
+        this.hintEqStepsEl.innerHTML = '';
+
+        switch (info.kind) {
+          case 'add_simple':
+            this.runAddSimpleHint(runId, numA, numB, ans, emoji);
+            break;
+          case 'sub_simple':
+            this.runSubSimpleHint(runId, numA, numB, ans, emoji);
+            break;
+          case 'add_carry':
+            this.runAddCarryHint(runId, numA, numB, info.need, info.rem, ans);
+            break;
+          case 'add_no_carry':
+            this.runAddNoCarryHint(runId, info.big, info.small, info.onesA, info.onesSum, ans);
+            break;
+          case 'sub_borrow':
+            this.runSubBorrowHint(runId, numA, numB, info.onesA, info.rem10, ans);
+            break;
+          case 'sub_no_borrow':
+            this.runSubNoBorrowHint(runId, numA, numB, info.onesA, info.onesRem, ans);
+            break;
+        }
+      }
+
+      /* Case A: 10以内加法（左数 → 合拢 → 接着数出总数） */
+      runAddSimpleHint(runId, a, b, ans, emoji) {
+        const ha = this.t().hintAnim;
+        const row = document.createElement('div');
+        row.className = 'hint-items-row';
+        const groupA = document.createElement('div');
+        groupA.className = 'hint-items-group';
+        const sep = document.createElement('span');
+        sep.className = 'hint-plus-sep';
+        sep.innerText = '+';
+        const groupB = document.createElement('div');
+        groupB.className = 'hint-items-group';
+
+        const itemsA = [];
+        for (let i = 0; i < a; i++) {
+          const item = this.createHintCountItem(emoji);
+          groupA.appendChild(item.wrap);
+          itemsA.push(item);
+        }
+        const itemsB = [];
+        for (let i = 0; i < b; i++) {
+          const item = this.createHintCountItem(emoji);
+          groupB.appendChild(item.wrap);
+          itemsB.push(item);
+        }
+        row.appendChild(groupA);
+        row.appendChild(sep);
+        row.appendChild(groupB);
+        this.hintSceneEl.appendChild(row);
+
+        const chips = this.buildHintChips([`${a}`, `${a} + ${b}`, `${a} + ${b} = ${ans}`]);
+        this.activateHintChip(chips, 0);
+        this.setHintCaption(ha.stepAddCountA(a));
+        groupA.classList.add('glow-a');
+
+        const stepMs = Math.max(260, Math.min(380, Math.floor(2400 / Math.max(1, ans))));
+        let cursor = 250;
+
+        itemsA.forEach((item, idx) => {
+          this.scheduleHint(runId, cursor, () => {
+            item.wrap.classList.add('is-counting');
+            item.badge.innerText = idx + 1;
+            item.badge.classList.add('show');
+            sound.playTick(idx);
+            this.scheduleHint(runId, 260, () => {
+              item.wrap.classList.remove('is-counting');
+              item.wrap.classList.add('is-counted');
+            });
+          });
+          cursor += stepMs;
+        });
+
+        this.scheduleHint(runId, cursor + 160, () => {
+          this.activateHintChip(chips, 1);
+          this.setHintCaption(ha.stepAddMerge(b));
+          sep.classList.add('fade');
+          row.style.gap = '2px';
+          groupA.classList.remove('glow-a');
+          groupA.classList.add('glow-merged');
+          groupB.classList.add('glow-merged');
+        });
+        cursor += 620;
+
+        itemsB.forEach((item, idx) => {
+          this.scheduleHint(runId, cursor, () => {
+            const countVal = a + idx + 1;
+            item.wrap.classList.add('is-counting');
+            item.badge.innerText = countVal;
+            item.badge.classList.add('show', 'green');
+            sound.playTick(countVal - 1);
+            this.scheduleHint(runId, 260, () => {
+              item.wrap.classList.remove('is-counting');
+              item.wrap.classList.add('is-counted');
+            });
+          });
+          cursor += stepMs;
+        });
+
+        this.scheduleHint(runId, cursor + 220, () => {
+          this.activateHintChip(chips, 2, true);
+          this.setHintCaption(ha.stepAddDone(a, b, ans));
+          sound.playChime();
+        });
+      }
+
+      /* Case B: 10以内减法（飞走拿掉 → 逐个数剩余） */
+      runSubSimpleHint(runId, a, b, ans, emoji) {
+        const ha = this.t().hintAnim;
+        const row = document.createElement('div');
+        row.className = 'hint-items-row';
+        const groupMain = document.createElement('div');
+        groupMain.className = 'hint-items-group glow-a';
+        const items = [];
+        for (let i = 0; i < a; i++) {
+          const item = this.createHintCountItem(emoji);
+          groupMain.appendChild(item.wrap);
+          items.push(item);
+        }
+
+        const tray = document.createElement('div');
+        tray.className = 'hint-taken-tray';
+        const trayLabel = document.createElement('div');
+        trayLabel.className = 'hint-taken-label';
+        trayLabel.innerText = ha.takenTray(b);
+        const traySlots = document.createElement('div');
+        traySlots.className = 'hint-taken-slots';
+        tray.appendChild(trayLabel);
+        tray.appendChild(traySlots);
+
+        row.appendChild(groupMain);
+        row.appendChild(tray);
+        this.hintSceneEl.appendChild(row);
+
+        const chips = this.buildHintChips([`${a}`, `-${b}`, `${a} - ${b} = ${ans}`]);
+        this.activateHintChip(chips, 0);
+        this.setHintCaption(ha.stepSubStart(a));
+
+        let cursor = 550;
+        this.scheduleHint(runId, cursor, () => {
+          this.activateHintChip(chips, 1);
+          this.setHintCaption(ha.stepSubTake(b));
+          tray.classList.add('highlight');
+        });
+        cursor += 350;
+
+        for (let k = 0; k < b; k++) {
+          const targetIdx = a - 1 - k;
+          this.scheduleHint(runId, cursor, () => {
+            const src = items[targetIdx].wrap;
+            src.classList.add('is-leaving');
+            sound.playTick(k);
+            const clone = document.createElement('span');
+            clone.innerText = emoji;
+            clone.style.fontSize = '26px';
+            this.flyHintClone(runId, src, traySlots, clone, 520, 34);
+            this.scheduleHint(runId, 180, () => {
+              src.classList.remove('is-leaving');
+              src.classList.add('is-ghost');
+            });
+            this.scheduleHint(runId, 460, () => {
+              const dropped = document.createElement('span');
+              dropped.className = 'hint-taken-item';
+              dropped.innerText = emoji;
+              traySlots.appendChild(dropped);
+            });
+          });
+          cursor += 380;
+        }
+
+        cursor += 480;
+        this.scheduleHint(runId, cursor, () => {
+          tray.classList.remove('highlight');
+          groupMain.classList.remove('glow-a');
+          groupMain.classList.add('glow-merged');
+          this.setHintCaption(ha.stepSubCount(ans));
+        });
+        cursor += 300;
+
+        const countStep = Math.max(250, Math.min(360, Math.floor(1900 / Math.max(1, ans))));
+        for (let i = 0; i < ans; i++) {
+          this.scheduleHint(runId, cursor, () => {
+            const item = items[i];
+            item.wrap.classList.add('is-counting');
+            item.badge.innerText = i + 1;
+            item.badge.classList.add('show', 'green');
+            sound.playTick(i);
+            this.scheduleHint(runId, 240, () => {
+              item.wrap.classList.remove('is-counting');
+              item.wrap.classList.add('is-counted');
+            });
+          });
+          cursor += countStep;
+        }
+
+        this.scheduleHint(runId, cursor + 220, () => {
+          this.activateHintChip(chips, 2, true);
+          this.setHintCaption(ha.stepSubDone(a, b, ans));
+          sound.playChime();
+        });
+      }
+
+      /* Case C: 20以内进位加法 · 凑十法（蓝点飞弧线补满左十格阵！） */
+      runAddCarryHint(runId, a, b, need, rem, ans) {
+        const ha = this.t().hintAnim;
+        const row = document.createElement('div');
+        row.className = 'hint-tf-row';
+        const f1 = this.createHintTenFrame(`${a}`);
+        const f2 = this.createHintTenFrame(`${b}`);
+        row.appendChild(f1.col);
+        row.appendChild(f2.col);
+        this.hintSceneEl.appendChild(row);
+
+        for (let i = 0; i < a; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot red';
+          f1.cells[i].appendChild(d);
+        }
+        const f2Dots = [];
+        for (let i = 0; i < b; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot blue';
+          f2.cells[i].appendChild(d);
+          f2Dots.push(d);
+        }
+
+        const chips = this.buildHintChips([
+          `${b} → ${need} + ${rem}`,
+          `${a} + ${need} = 10`,
+          `10 + ${rem} = ${ans}`
+        ]);
+        this.activateHintChip(chips, 0);
+        this.setHintCaption(ha.stepCarryNeed(a, need));
+
+        for (let i = a; i < 10; i++) {
+          f1.cells[i].classList.add('need-slot');
+        }
+
+        let cursor = 950;
+        this.scheduleHint(runId, cursor, () => {
+          this.setHintCaption(ha.stepCarryMove(need));
+        });
+        cursor += 260;
+
+        for (let k = 0; k < need; k++) {
+          const srcIdx = b - 1 - k;
+          const dstIdx = a + k;
+          this.scheduleHint(runId, cursor, () => {
+            const srcDot = f2Dots[srcIdx];
+            const dstCell = f1.cells[dstIdx];
+            const flying = document.createElement('div');
+            flying.className = 'hint-dot blue';
+            this.flyHintClone(runId, srcDot, dstCell, flying, 600, 40);
+            srcDot.classList.add('dim');
+            sound.playTick(k);
+            this.scheduleHint(runId, 560, () => {
+              dstCell.classList.remove('need-slot');
+              const landed = document.createElement('div');
+              landed.className = 'hint-dot blue pop-in';
+              dstCell.appendChild(landed);
+            });
+          });
+          cursor += 420;
+        }
+
+        cursor += 560;
+        this.scheduleHint(runId, cursor, () => {
+          f1.grid.classList.add('glow-full');
+          f1.tag.classList.add('full');
+          f1.tag.innerText = ha.frameFull;
+          f2.tag.innerText = `${rem}`;
+          f2.grid.classList.add('glow-focus');
+          for (let i = 0; i < rem; i++) {
+            f2Dots[i].classList.add('green-ring');
+          }
+          this.activateHintChip(chips, 1);
+          this.setHintCaption(ha.stepCarryFull(rem));
+          sound.playChime();
+        });
+
+        this.scheduleHint(runId, cursor + 1150, () => {
+          this.activateHintChip(chips, 2, true);
+          this.setHintCaption(ha.stepCarryDone(rem, ans));
+          sound.playChime();
+        });
+      }
+
+      /* Case D: 20以内不进位加法（整10不动，右边的飞进个位合并） */
+      runAddNoCarryHint(runId, big, small, onesA, onesSum, ans) {
+        const ha = this.t().hintAnim;
+        const row = document.createElement('div');
+        row.className = 'hint-tf-row';
+        const f1 = this.createHintTenFrame(ha.frameKeep10);
+        const f2 = this.createHintTenFrame(ha.onesLabel(onesA));
+        f1.tag.classList.add('keep');
+        f1.grid.classList.add('glow-focus');
+        row.appendChild(f1.col);
+        row.appendChild(f2.col);
+        this.hintSceneEl.appendChild(row);
+
+        for (let i = 0; i < 10; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot red';
+          f1.cells[i].appendChild(d);
+        }
+        for (let i = 0; i < onesA; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot amber';
+          f2.cells[i].appendChild(d);
+        }
+
+        // 右侧待并入的小蓝点托盘
+        const incomingStrip = document.createElement('div');
+        incomingStrip.className = 'hint-taken-strip';
+        incomingStrip.style.background = '#EFF6FF';
+        incomingStrip.style.borderColor = '#93C5FD';
+        const incomingLabel = document.createElement('span');
+        incomingLabel.className = 'hint-taken-label';
+        incomingLabel.style.color = '#1D4ED8';
+        incomingLabel.innerText = `+ ${small}`;
+        incomingStrip.appendChild(incomingLabel);
+        const srcDots = [];
+        for (let i = 0; i < small; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot blue';
+          d.style.width = '18px';
+          d.style.height = '18px';
+          incomingStrip.appendChild(d);
+          srcDots.push(d);
+        }
+        this.hintSceneEl.appendChild(incomingStrip);
+
+        const chips = this.buildHintChips([
+          `${big} → 10 + ${onesA}`,
+          `${onesA} + ${small} = ${onesSum}`,
+          `10 + ${onesSum} = ${ans}`
+        ]);
+        this.activateHintChip(chips, 0);
+        this.setHintCaption(ha.stepNoCarryStart(onesA, small));
+
+        let cursor = 850;
+        for (let k = 0; k < small; k++) {
+          const dstIdx = onesA + k;
+          this.scheduleHint(runId, cursor, () => {
+            const srcDot = srcDots[k];
+            const dstCell = f2.cells[dstIdx];
+            if (!dstCell) return;
+            const flying = document.createElement('div');
+            flying.className = 'hint-dot blue';
+            this.flyHintClone(runId, srcDot, dstCell, flying, 560, 32);
+            srcDot.classList.add('dim');
+            sound.playTick(k);
+            this.scheduleHint(runId, 520, () => {
+              const landed = document.createElement('div');
+              landed.className = 'hint-dot blue pop-in';
+              dstCell.appendChild(landed);
+            });
+          });
+          cursor += 360;
+        }
+
+        cursor += 500;
+        this.scheduleHint(runId, cursor, () => {
+          f2.tag.innerText = ha.onesLabel(onesSum);
+          f2.grid.classList.add('glow-full');
+          this.activateHintChip(chips, 1);
+          this.setHintCaption(ha.stepNoCarryMove(onesA, small, onesSum));
+          sound.playChime();
+        });
+
+        this.scheduleHint(runId, cursor + 1050, () => {
+          f1.grid.classList.add('glow-full');
+          this.activateHintChip(chips, 2, true);
+          this.setHintCaption(ha.stepNoCarryDone(onesSum, ans));
+          sound.playChime();
+        });
+      }
+
+      /* Case E: 20以内退位减法 · 破十法（从整10框飞走 b 个 → 剩下的 + 个位） */
+      runSubBorrowHint(runId, a, b, onesA, rem10, ans) {
+        const ha = this.t().hintAnim;
+        const row = document.createElement('div');
+        row.className = 'hint-tf-row';
+        const f1 = this.createHintTenFrame('10');
+        const f2 = this.createHintTenFrame(ha.onesLabel(onesA));
+        row.appendChild(f1.col);
+        row.appendChild(f2.col);
+        this.hintSceneEl.appendChild(row);
+
+        const f1Dots = [];
+        for (let i = 0; i < 10; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot red';
+          f1.cells[i].appendChild(d);
+          f1Dots.push(d);
+        }
+        const f2Dots = [];
+        for (let i = 0; i < onesA; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot amber';
+          f2.cells[i].appendChild(d);
+          f2Dots.push(d);
+        }
+
+        const strip = document.createElement('div');
+        strip.className = 'hint-taken-strip';
+        const stripLabel = document.createElement('span');
+        stripLabel.className = 'hint-taken-label';
+        stripLabel.innerText = ha.takenTray(b);
+        const stripDots = document.createElement('span');
+        stripDots.className = 'hint-taken-dots';
+        strip.appendChild(stripLabel);
+        strip.appendChild(stripDots);
+        this.hintSceneEl.appendChild(strip);
+
+        const chips = this.buildHintChips([
+          `${a} → 10 + ${onesA}`,
+          `10 - ${b} = ${rem10}`,
+          `${rem10} + ${onesA} = ${ans}`
+        ]);
+        this.activateHintChip(chips, 0);
+        this.setHintCaption(ha.stepBorrowStart(onesA, b));
+
+        let cursor = 950;
+        this.scheduleHint(runId, cursor, () => {
+          strip.classList.add('highlight');
+          this.setHintCaption(ha.stepBorrowTake(b));
+        });
+        cursor += 250;
+
+        for (let k = 0; k < b; k++) {
+          const srcIdx = 9 - k;
+          this.scheduleHint(runId, cursor, () => {
+            const srcDot = f1Dots[srcIdx];
+            const flying = document.createElement('div');
+            flying.className = 'hint-dot red';
+            this.flyHintClone(runId, srcDot, stripDots, flying, 520, 24);
+            srcDot.classList.add('taken-mark');
+            sound.playTick(k);
+            this.scheduleHint(runId, 480, () => {
+              const td = document.createElement('div');
+              td.className = 'hint-taken-dot';
+              stripDots.appendChild(td);
+            });
+          });
+          cursor += 320;
+        }
+
+        cursor += 480;
+        this.scheduleHint(runId, cursor, () => {
+          strip.classList.remove('highlight');
+          for (let i = 0; i < rem10; i++) {
+            f1Dots[i].classList.add('green-ring');
+          }
+          f2Dots.forEach(d => d.classList.add('green-ring'));
+          f1.grid.classList.add('glow-focus');
+          f2.grid.classList.add('glow-focus');
+          f1.tag.innerText = `${rem10}`;
+          f1.tag.classList.add('keep');
+          this.activateHintChip(chips, 1);
+          this.setHintCaption(ha.stepBorrowRemain(rem10, onesA));
+          sound.playChime();
+        });
+
+        this.scheduleHint(runId, cursor + 1200, () => {
+          this.activateHintChip(chips, 2, true);
+          this.setHintCaption(ha.stepBorrowDone(rem10, onesA, ans));
+          sound.playChime();
+        });
+      }
+
+      /* Case F: 20以内不退位减法（整10不动，只从个位拿走 b 个） */
+      runSubNoBorrowHint(runId, a, b, onesA, onesRem, ans) {
+        const ha = this.t().hintAnim;
+        const row = document.createElement('div');
+        row.className = 'hint-tf-row';
+        const f1 = this.createHintTenFrame(ha.frameKeep10);
+        const f2 = this.createHintTenFrame(ha.onesLabel(onesA));
+        f1.tag.classList.add('keep');
+        f1.grid.classList.add('glow-focus');
+        row.appendChild(f1.col);
+        row.appendChild(f2.col);
+        this.hintSceneEl.appendChild(row);
+
+        for (let i = 0; i < 10; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot red';
+          f1.cells[i].appendChild(d);
+        }
+        const f2Dots = [];
+        for (let i = 0; i < onesA; i++) {
+          const d = document.createElement('div');
+          d.className = 'hint-dot amber';
+          f2.cells[i].appendChild(d);
+          f2Dots.push(d);
+        }
+
+        const strip = document.createElement('div');
+        strip.className = 'hint-taken-strip';
+        const stripLabel = document.createElement('span');
+        stripLabel.className = 'hint-taken-label';
+        stripLabel.innerText = ha.takenTray(b);
+        const stripDots = document.createElement('span');
+        stripDots.className = 'hint-taken-dots';
+        strip.appendChild(stripLabel);
+        strip.appendChild(stripDots);
+        this.hintSceneEl.appendChild(strip);
+
+        const chips = this.buildHintChips([
+          `${a} → 10 + ${onesA}`,
+          `${onesA} - ${b} = ${onesRem}`,
+          `10 + ${onesRem} = ${ans}`
+        ]);
+        this.activateHintChip(chips, 0);
+        this.setHintCaption(ha.stepNoBorrowStart(onesA, b));
+
+        let cursor = 850;
+        this.scheduleHint(runId, cursor, () => {
+          strip.classList.add('highlight');
+          this.setHintCaption(ha.stepNoBorrowTake(b));
+        });
+        cursor += 250;
+
+        for (let k = 0; k < b; k++) {
+          const srcIdx = onesA - 1 - k;
+          this.scheduleHint(runId, cursor, () => {
+            const srcDot = f2Dots[srcIdx];
+            const flying = document.createElement('div');
+            flying.className = 'hint-dot amber';
+            this.flyHintClone(runId, srcDot, stripDots, flying, 520, 24);
+            srcDot.classList.add('taken-mark');
+            sound.playTick(k);
+            this.scheduleHint(runId, 480, () => {
+              const td = document.createElement('div');
+              td.className = 'hint-taken-dot amber';
+              stripDots.appendChild(td);
+            });
+          });
+          cursor += 340;
+        }
+
+        cursor += 480;
+        this.scheduleHint(runId, cursor, () => {
+          strip.classList.remove('highlight');
+          for (let i = 0; i < onesRem; i++) {
+            f2Dots[i].classList.add('green-ring');
+          }
+          f2.grid.classList.add('glow-full');
+          f2.tag.innerText = ha.onesLabel(onesRem);
+          this.activateHintChip(chips, 1);
+          this.setHintCaption(`${onesA} - ${b} = ${onesRem}`);
+          sound.playChime();
+        });
+
+        this.scheduleHint(runId, cursor + 950, () => {
+          this.activateHintChip(chips, 2, true);
+          this.setHintCaption(ha.stepNoBorrowDone(onesRem, ans));
+          sound.playChime();
+        });
       }
 
       /* 提交答题结果校验 */
@@ -2069,6 +3415,7 @@
         const isCorrect = userAns === this.currentProblem.ans;
 
         if (isCorrect) {
+          this.stopHintTimers();
           state.history.correct++;
           this.combo++;
           if (this.combo > state.history.maxCombo) {
