@@ -787,15 +787,51 @@
       z-index: 300;
     }
 
+    /* 语言切换胶囊 */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: #F1F5F9;
+      border: 2px solid #E2E8F0;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.1;
+    }
+
+    .lang-btn:hover {
+      color: #0F172A;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.35);
+    }
+
     /* 响应式调整 */
     @media (max-width: 600px) {
       .equation-display { font-size: 40px; gap: 8px; }
       .eq-blank { min-width: 70px; height: 64px; font-size: 38px; }
       .options-grid { grid-template-columns: repeat(2, 1fr); }
       .option-btn { height: 56px; font-size: 24px; }
-      header { padding: 8px 12px; }
-      .avatar { width: 40px; height: 40px; font-size: 22px; }
-      .stat-badge { padding: 4px 10px; font-size: 14px; }
+      header { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
+      .avatar { width: 38px; height: 38px; font-size: 20px; }
+      .stat-badge { padding: 4px 8px; font-size: 13px; }
+      .lang-btn { font-size: 12px; padding: 4px 8px; }
+      .icon-btn { width: 36px; height: 36px; font-size: 16px; }
     }
   </style>
 </head>
@@ -830,6 +866,11 @@
     </div>
 
     <div class="top-actions">
+      <div class="lang-switcher" id="lang-switcher" title="切换语言">
+        <button class="lang-btn active" data-lang="zh" type="button">中</button>
+        <button class="lang-btn" data-lang="en" type="button">EN</button>
+        <button class="lang-btn" data-lang="ja" type="button">日</button>
+      </div>
       <button class="icon-btn" id="sound-btn" title="音效开关">🔊</button>
       <button class="icon-btn" id="settings-btn" title="家长设置与错题报告">⚙️</button>
     </div>
@@ -913,9 +954,9 @@
 
           <!-- 辅助控制条 -->
           <div class="controls-row">
-            <button class="tool-pill" id="speak-btn"><span>📢</span> 读题</button>
-            <button class="tool-pill" id="hint-btn"><span>💡</span> 帮帮我</button>
-            <button class="tool-pill" id="switch-input-mode"><span>⌨️</span> 切换键盘</button>
+            <button class="tool-pill" id="speak-btn"><span>📢</span> <span id="speak-btn-text">读题</span></button>
+            <button class="tool-pill" id="hint-btn"><span>💡</span> <span id="hint-btn-text">帮帮我</span></button>
+            <button class="tool-pill" id="switch-input-mode"><span>⌨️</span> <span id="switch-input-text">切换键盘</span></button>
           </div>
         </div>
       </div>
@@ -924,8 +965,8 @@
     <!-- 2. 梦幻扭蛋机奖励中心 -->
     <section class="page-view" id="view-gashapon">
       <div class="gashapon-card">
-        <h2 style="font-size: 24px; color: #9F1239; margin-bottom: 6px;">🎰 奇妙梦幻扭蛋机</h2>
-        <p style="color: #64748B; font-size: 14px; margin-bottom: 20px;">做对数学题积累金币，每 10 枚金币可抽一次神奇萌宠贴纸！</p>
+        <h2 id="gasha-title" style="font-size: 24px; color: #9F1239; margin-bottom: 6px;">🎰 奇妙梦幻扭蛋机</h2>
+        <p id="gasha-desc" style="color: #64748B; font-size: 14px; margin-bottom: 20px;">做对数学题积累金币，每 10 枚金币可抽一次神奇萌宠贴纸！</p>
 
         <!-- 3D 卡通扭蛋机外观 -->
         <div class="machine-visual">
@@ -943,10 +984,10 @@
         </div>
 
         <button class="gasha-btn" id="spin-gashapon-btn">
-          <span>🪙 10 金币</span>
-          <span>扭一次！</span>
+          <span id="gasha-cost-label">🪙 10 金币</span>
+          <span id="gasha-spin-label">扭一次！</span>
         </button>
-        <p style="margin-top: 12px; font-size: 13px; color: #94A3B8;">已收集 <span id="collected-count" style="color: #F59E0B; font-weight: bold;">0</span> / 24 款精美贴纸</p>
+        <p style="margin-top: 12px; font-size: 13px; color: #94A3B8;"><span id="gasha-collected-prefix">已收集 </span><span id="collected-count" style="color: #F59E0B; font-weight: bold;">0</span> / <span id="total-stickers-count">20</span><span id="gasha-collected-suffix"> 款精美贴纸</span></p>
       </div>
     </section>
 
@@ -954,12 +995,12 @@
     <section class="page-view" id="view-album">
       <div class="question-card" style="align-items: stretch;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <h2 style="font-size: 20px; color: #1E293B;">📖 我的萌宠贴纸手帐</h2>
+          <h2 id="album-title" style="font-size: 20px; color: #1E293B;">📖 我的萌宠贴纸手帐</h2>
           <span style="font-size: 13px; background: #FEF3C7; color: #B45309; padding: 4px 12px; border-radius: 20px; font-weight: bold;" id="album-progress">
             收集进度 0%
           </span>
         </div>
-        <p style="font-size: 13px; color: #64748B; margin-bottom: 16px;">做数学题奖励的贴纸都会收录在这里哦！点击已解锁的贴纸可以欣赏并放大！</p>
+        <p id="album-desc" style="font-size: 13px; color: #64748B; margin-bottom: 16px;">做数学题奖励的贴纸都会收录在这里哦！点击已解锁的贴纸可以听它说话！</p>
         
         <div class="stickers-grid" id="stickers-grid">
           <!-- 动态渲染贴纸列表 -->
@@ -970,8 +1011,8 @@
     <!-- 4. 荣誉勋章陈列室 -->
     <section class="page-view" id="view-badges">
       <div class="question-card" style="align-items: stretch;">
-        <h2 style="font-size: 20px; color: #1E293B; margin-bottom: 6px;">🏅 荣誉小算家勋章馆</h2>
-        <p style="font-size: 13px; color: #64748B; margin-bottom: 16px;">每达成一个小成就，就会点亮一枚闪闪发光的专属勋章！</p>
+        <h2 id="badges-title" style="font-size: 20px; color: #1E293B; margin-bottom: 6px;">🏅 荣誉小算家勋章馆</h2>
+        <p id="badges-desc" style="font-size: 13px; color: #64748B; margin-bottom: 16px;">每达成一个小成就，就会点亮一枚闪闪发光的专属勋章！</p>
         <div class="badges-list" id="badges-list">
           <!-- 动态渲染勋章 -->
         </div>
@@ -984,19 +1025,19 @@
   <nav class="bottom-nav">
     <button class="nav-tab active" data-target="view-play">
       <span class="tab-icon">✏️</span>
-      <span>算算看</span>
+      <span id="nav-play-label">算算看</span>
     </button>
     <button class="nav-tab" data-target="view-gashapon">
       <span class="tab-icon">🎰</span>
-      <span>扭蛋机</span>
+      <span id="nav-gashapon-label">扭蛋机</span>
     </button>
     <button class="nav-tab" data-target="view-album">
       <span class="tab-icon">📖</span>
-      <span>贴纸册</span>
+      <span id="nav-album-label">贴纸册</span>
     </button>
     <button class="nav-tab" data-target="view-badges">
       <span class="tab-icon">🏅</span>
-      <span>勋章馆</span>
+      <span id="nav-badges-label">勋章馆</span>
     </button>
   </nav>
 
@@ -1004,44 +1045,44 @@
   <div class="modal-overlay" id="parent-modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">👨‍👩‍👧 家长与老师控制台</h3>
+        <h3 class="modal-title" id="parent-modal-title">👨‍👩‍👧 家长与老师控制台</h3>
         <button class="close-modal-btn" id="close-parent-modal">✕</button>
       </div>
 
       <div style="background: #F8FAFC; border-radius: 16px; padding: 14px;">
-        <div style="font-weight: bold; margin-bottom: 8px; color: #334155;">📊 今日伴学统计</div>
+        <div id="parent-stats-title" style="font-weight: bold; margin-bottom: 8px; color: #334155;">📊 今日伴学统计</div>
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;">
           <div style="background: white; padding: 10px; border-radius: 12px; border: 1px solid #E2E8F0;">
             <div style="font-size: 20px; font-weight: 800; color: #4F46E5;" id="stat-total-today">0</div>
-            <div style="font-size: 12px; color: #64748B;">今日答题</div>
+            <div id="stat-total-label" style="font-size: 12px; color: #64748B;">今日答题</div>
           </div>
           <div style="background: white; padding: 10px; border-radius: 12px; border: 1px solid #E2E8F0;">
             <div style="font-size: 20px; font-weight: 800; color: #10B981;" id="stat-accuracy-today">100%</div>
-            <div style="font-size: 12px; color: #64748B;">正确率</div>
+            <div id="stat-accuracy-label" style="font-size: 12px; color: #64748B;">正确率</div>
           </div>
           <div style="background: white; padding: 10px; border-radius: 12px; border: 1px solid #E2E8F0;">
             <div style="font-size: 20px; font-weight: 800; color: #F59E0B;" id="stat-max-combo">0</div>
-            <div style="font-size: 12px; color: #64748B;">最高连对</div>
+            <div id="stat-max-combo-label" style="font-size: 12px; color: #64748B;">最高连对</div>
           </div>
         </div>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 10px;">
-        <div style="font-weight: bold; color: #334155;">⚙️ 伴学功能偏好</div>
+        <div id="parent-pref-title" style="font-weight: bold; color: #334155;">⚙️ 伴学功能偏好</div>
         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px;">
-          <span>自动语音读题 (TTS)</span>
+          <span id="pref-auto-speech-label">自动语音读题 (TTS)</span>
           <input type="checkbox" id="pref-auto-speech" checked style="width: 20px; height: 20px;">
         </label>
         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px;">
-          <span>音效反馈 (Sound FX)</span>
+          <span id="pref-sound-fx-label">音效反馈 (Sound FX)</span>
           <input type="checkbox" id="pref-sound-effects" checked style="width: 20px; height: 20px;">
         </label>
         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px;">
-          <span>只出加法题</span>
+          <span id="pref-only-add-label">只出加法题</span>
           <input type="checkbox" id="pref-only-addition" style="width: 20px; height: 20px;">
         </label>
         <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px;">
-          <span>只出减法题</span>
+          <span id="pref-only-sub-label">只出减法题</span>
           <input type="checkbox" id="pref-only-subtraction" style="width: 20px; height: 20px;">
         </label>
       </div>
@@ -1071,6 +1112,7 @@
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="audio_manifest.js"></script>
   <script>
     /* ================= 1. 音效合成器 (Web Audio API) ================= */
@@ -1159,27 +1201,34 @@
     }
     const sound = new SoundEngine();
 
-    /* ================= 2. 纯正中文语音播报 (晓晓神经网络普通话 + 本地缓存) ================= */
+    /* ================= 2. 多语言真人语音播报 (中/英/日 神经网络语音 + 本地缓存) ================= */
     const ttsState = {
       currentAudio: null,
       cache: new Map(),
       requestSeq: 0,
-      chineseVoice: null
+      voicesByLang: { zh: null, en: null, ja: null }
     };
 
     (function initFallbackVoices() {
       if (!('speechSynthesis' in window)) return;
-      const pickVoice = () => {
+      const pickVoices = () => {
         const voices = window.speechSynthesis.getVoices() || [];
-        ttsState.chineseVoice =
-          voices.find(v => /zh[-_]CN/i.test(v.lang) && /Ting-?Ting|Xiaoxiao|Mei-?Jia|Sin-?ji|Chinese/i.test(v.name)) ||
+        ttsState.voicesByLang.zh =
+          voices.find(v => /zh[-_]CN/i.test(v.lang) && /Ting-?Ting|Xiaoxiao|Mei-?Jia|Chinese/i.test(v.name)) ||
           voices.find(v => /zh[-_]CN/i.test(v.lang)) ||
-          voices.find(v => /^zh/i.test(v.lang)) ||
-          null;
+          voices.find(v => /^zh/i.test(v.lang)) || null;
+        ttsState.voicesByLang.en =
+          voices.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Jenny|Aria|Alex|Google US/i.test(v.name)) ||
+          voices.find(v => /en[-_]US/i.test(v.lang)) ||
+          voices.find(v => /^en/i.test(v.lang)) || null;
+        ttsState.voicesByLang.ja =
+          voices.find(v => /ja[-_]JP/i.test(v.lang) && /Kyoko|Nanami|O-?Ren|Google 日本語/i.test(v.name)) ||
+          voices.find(v => /ja[-_]JP/i.test(v.lang)) ||
+          voices.find(v => /^ja/i.test(v.lang)) || null;
       };
-      pickVoice();
+      pickVoices();
       if (window.speechSynthesis.onvoiceschanged !== undefined) {
-        window.speechSynthesis.onvoiceschanged = pickVoice;
+        window.speechSynthesis.onvoiceschanged = pickVoices;
       }
     })();
 
@@ -1198,25 +1247,29 @@
       }
     }
 
-    function speakTextFallback(text) {
+    function speakTextFallback(text, lang = 'zh') {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
+      const pack = (window.I18N && window.I18N[lang]) || window.I18N.zh;
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'zh-CN';
-      if (ttsState.chineseVoice) utterance.voice = ttsState.chineseVoice;
+      utterance.lang = pack.htmlLang || 'zh-CN';
+      const voice = ttsState.voicesByLang[lang];
+      if (voice) utterance.voice = voice;
       utterance.rate = 0.92;
       utterance.pitch = 1.05;
       window.speechSynthesis.speak(utterance);
     }
 
-    function speakText(text) {
+    function speakText(text, lang) {
       const cleanText = String(text || '').trim();
       if (!cleanText) return;
+      const activeLang = lang || (window.state && window.state.lang) || 'zh';
+      const pack = (window.I18N && window.I18N[activeLang]) || window.I18N.zh;
 
       const seq = ++ttsState.requestSeq;
       stopCurrentSpeech();
 
-      // 1. 优先使用预生成的纯静态晓晓真人普通话 MP3（GitHub Pages 与本地均零延迟秒播）
+      // 1. 优先使用预生成的纯静态神经网络真人 MP3（GitHub Pages 与本地均零延迟秒播）
       const manifest = window.AUDIO_MANIFEST || {};
       let url = manifest[cleanText] || null;
 
@@ -1226,20 +1279,21 @@
           (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
           (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
         if (isLocalServer) {
-          url = `/api/tts?text=${encodeURIComponent(cleanText)}`;
+          url = `/api/tts?text=${encodeURIComponent(cleanText)}&voice=${encodeURIComponent(pack.ttsVoice)}&rate=${encodeURIComponent(pack.ttsRate)}`;
         }
       }
 
       if (!url) {
-        speakTextFallback(cleanText);
+        speakTextFallback(cleanText, activeLang);
         return;
       }
 
-      let audio = ttsState.cache.get(cleanText);
+      const cacheKey = `${activeLang}|${cleanText}`;
+      let audio = ttsState.cache.get(cacheKey);
       if (!audio) {
         audio = new Audio(url);
         audio.preload = 'auto';
-        ttsState.cache.set(cleanText, audio);
+        ttsState.cache.set(cacheKey, audio);
       } else {
         audio.currentTime = 0;
       }
@@ -1251,8 +1305,8 @@
       audio.onerror = () => {
         if (seq !== ttsState.requestSeq) return;
         if (ttsState.currentAudio === audio) ttsState.currentAudio = null;
-        ttsState.cache.delete(cleanText);
-        speakTextFallback(cleanText);
+        ttsState.cache.delete(cacheKey);
+        speakTextFallback(cleanText, activeLang);
       };
 
       const playPromise = audio.play();
@@ -1260,8 +1314,8 @@
         playPromise.catch((err) => {
           if (seq !== ttsState.requestSeq) return;
           if (err && err.name === 'NotAllowedError') return;
-          ttsState.cache.delete(cleanText);
-          speakTextFallback(cleanText);
+          ttsState.cache.delete(cacheKey);
+          speakTextFallback(cleanText, activeLang);
         });
       }
     }
@@ -1374,7 +1428,8 @@
             this.stars = data.stars ?? 5;
             this.level = data.level ?? 1;
             this.avatar = data.avatar ?? '🐰';
-            this.name = data.name ?? '聪聪宝贝';
+            this.name = data.name ?? '';
+            this.lang = (data.lang && window.I18N && window.I18N[data.lang]) ? data.lang : 'zh';
             this.unlockedStickers = new Set(data.unlockedStickers ?? ['s1', 's2']);
             this.unlockedBadges = new Set(data.unlockedBadges ?? ['b_first']);
             this.history = data.history ?? { total: 0, correct: 0, maxCombo: 0 };
@@ -1385,7 +1440,8 @@
         this.stars = 5;
         this.level = 1;
         this.avatar = '🐰';
-        this.name = '聪聪宝贝';
+        this.name = '';
+        this.lang = 'zh';
         this.unlockedStickers = new Set(['s1', 's2']);
         this.unlockedBadges = new Set(['b_first']);
         this.history = { total: 0, correct: 0, maxCombo: 0 };
@@ -1397,6 +1453,7 @@
           level: this.level,
           avatar: this.avatar,
           name: this.name,
+          lang: this.lang,
           unlockedStickers: Array.from(this.unlockedStickers),
           unlockedBadges: Array.from(this.unlockedBadges),
           history: this.history
@@ -1405,6 +1462,7 @@
       }
     }
     const state = new MathAppState();
+    window.state = state;
 
     /* ================= 6. 游戏引擎逻辑 ================= */
     class MathGame {
@@ -1422,10 +1480,101 @@
 
         this.initDOMElements();
         this.bindEvents();
+        this.applyLanguage(state.lang || 'zh', false);
+        this.nextProblem();
+      }
+
+      t() {
+        return (window.I18N && window.I18N[state.lang]) || window.I18N.zh;
+      }
+
+      applyLanguage(lang, announce = false) {
+        if (!window.I18N || !window.I18N[lang]) return;
+        state.lang = lang;
+        state.save();
+        const t = this.t();
+
+        document.documentElement.lang = t.htmlLang;
+        document.title = t.pageTitle;
+
+        // 高亮当前语言按钮
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+
+        // 顶部提示与标题
+        const setTitle = (id, val) => { const el = document.getElementById(id); if (el) el.title = val; };
+        const setText = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+
+        setTitle('profile-btn', t.profileTitle);
+        setTitle('sound-btn', t.soundTitle);
+        setTitle('settings-btn', t.settingsTitle);
+        setTitle('lang-switcher', t.langTitle);
+        setTitle('mascot-touch', t.mascotTouchTitle);
+        setTitle('dial-crank', t.gashaCrankTitle);
+
+        // 难度模式按钮
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+          const mode = btn.getAttribute('data-mode');
+          if (t.modes[mode]) btn.innerText = t.modes[mode];
+        });
+
+        // 教具与控制按钮
+        setText('helper-title', this.helperMode === 'tenframe' ? t.helperTitleTenFrame : t.helperTitleItems);
+        setText('toggle-helper-mode', this.helperMode === 'tenframe' ? t.toggleToItems : t.toggleToTenFrame);
+        setText('speak-btn-text', t.btnSpeak);
+        setText('hint-btn-text', t.btnHint);
+        const switchBtn = document.getElementById('switch-input-mode');
+        if (switchBtn) {
+          switchBtn.innerHTML = this.inputMode === 'keypad'
+            ? `<span>🔘</span> <span id="switch-input-text">${t.btnToChoice}</span>`
+            : `<span>⌨️</span> <span id="switch-input-text">${t.btnToKeypad}</span>`;
+        }
+
+        // 扭蛋机、贴纸册、勋章馆
+        setText('gasha-title', t.gashaTitle);
+        setText('gasha-desc', t.gashaDesc);
+        setText('gasha-cost-label', t.gashaCost);
+        setText('gasha-spin-label', t.gashaSpin);
+        setText('gasha-collected-prefix', t.gashaCollectedPrefix);
+        setText('gasha-collected-suffix', t.gashaCollectedSuffix);
+        setText('total-stickers-count', ALL_STICKERS.length);
+        setText('album-title', t.albumTitle);
+        setText('album-desc', t.albumDesc);
+        setText('badges-title', t.badgesTitle);
+        setText('badges-desc', t.badgesDesc);
+
+        // 底部导航
+        setText('nav-play-label', t.navPlay);
+        setText('nav-gashapon-label', t.navGashapon);
+        setText('nav-album-label', t.navAlbum);
+        setText('nav-badges-label', t.navBadges);
+
+        // 家长弹窗
+        setText('parent-modal-title', t.parentTitle);
+        setText('parent-stats-title', t.parentStatsTitle);
+        setText('stat-total-label', t.statTotalToday);
+        setText('stat-accuracy-label', t.statAccuracyToday);
+        setText('stat-max-combo-label', t.statMaxCombo);
+        setText('parent-pref-title', t.parentPrefTitle);
+        setText('pref-auto-speech-label', t.prefAutoSpeech);
+        setText('pref-sound-fx-label', t.prefSoundFx);
+        setText('pref-only-add-label', t.prefOnlyAdd);
+        setText('pref-only-sub-label', t.prefOnlySub);
+        setText('reset-progress-btn', t.btnResetCoins);
+        setText('close-reward-btn', t.btnAcceptReward);
+
+        // 重新渲染动态内容
         this.renderStats();
         this.renderAlbum();
         this.renderBadges();
-        this.nextProblem();
+        if (this.currentProblem) {
+          this.renderVisualHelpers();
+          this.mascotSpeechEl.innerText = t.cheers[Math.floor(Math.random() * t.cheers.length)];
+          if (announce && this.autoSpeech && document.getElementById('pref-auto-speech').checked) {
+            this.readProblemAloud();
+          }
+        }
       }
 
       initDOMElements() {
@@ -1475,18 +1624,30 @@
           });
         });
 
+        // 语言切换按钮（中文 / 英语 / 日语）
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextLang = btn.getAttribute('data-lang');
+            if (nextLang && nextLang !== state.lang) {
+              sound.playPop();
+              this.applyLanguage(nextLang, true);
+            }
+          });
+        });
+
         // 切换教具展示 (实物 vs 十格阵)
         document.getElementById('toggle-helper-mode').addEventListener('click', () => {
+          const t = this.t();
           if (this.helperMode === 'items') {
             this.helperMode = 'tenframe';
-            document.getElementById('toggle-helper-mode').innerText = '切换实物水果';
-            document.getElementById('helper-title').innerText = '🔟 凑十法必备：十格阵';
+            document.getElementById('toggle-helper-mode').innerText = t.toggleToItems;
+            document.getElementById('helper-title').innerText = t.helperTitleTenFrame;
             this.visualItemsContainer.style.display = 'none';
             this.tenFrameContainer.style.display = 'flex';
           } else {
             this.helperMode = 'items';
-            document.getElementById('toggle-helper-mode').innerText = '切换十格阵';
-            document.getElementById('helper-title').innerText = '🍎 实物点一点数数（点一下会亮起哦）';
+            document.getElementById('toggle-helper-mode').innerText = t.toggleToTenFrame;
+            document.getElementById('helper-title').innerText = t.helperTitleItems;
             this.visualItemsContainer.style.display = 'flex';
             this.tenFrameContainer.style.display = 'none';
           }
@@ -1496,16 +1657,17 @@
 
         // 切换输入方式 (选项 vs 数字键盘)
         document.getElementById('switch-input-mode').addEventListener('click', () => {
+          const t = this.t();
           if (this.inputMode === 'choice') {
             this.inputMode = 'keypad';
             this.optionsContainer.style.display = 'none';
             this.keypadContainer.style.display = 'grid';
-            document.getElementById('switch-input-mode').innerHTML = '<span>🔘</span> 切换多选气泡';
+            document.getElementById('switch-input-mode').innerHTML = `<span>🔘</span> <span id="switch-input-text">${t.btnToChoice}</span>`;
           } else {
             this.inputMode = 'choice';
             this.optionsContainer.style.display = 'grid';
             this.keypadContainer.style.display = 'none';
-            document.getElementById('switch-input-mode').innerHTML = '<span>⌨️</span> 切换数字键盘';
+            document.getElementById('switch-input-mode').innerHTML = `<span>⌨️</span> <span id="switch-input-text">${t.btnToKeypad}</span>`;
             this.answerSlotEl.innerText = '?';
             this.answerSlotEl.classList.remove('filled');
             this.userEnteredAnswer = '';
@@ -1617,7 +1779,7 @@
 
         // 重置金币按钮
         document.getElementById('reset-progress-btn').addEventListener('click', () => {
-          if (confirm('确认将金币重置为 20 枚吗？已收集贴纸将保留。')) {
+          if (confirm(this.t().confirmResetCoins)) {
             state.coins = 20;
             state.stars = 0;
             this.combo = 0;
@@ -1729,12 +1891,7 @@
         this.renderOptions();
 
         // 吉祥物发言
-        const cheers = [
-          '这道题难不倒聪明的你！',
-          '认真观察，点一点小水果数数看~',
-          '做对这道题，又可以攒金币啦！',
-          '加油小能手，你可以的！'
-        ];
+        const cheers = this.t().cheers;
         this.mascotSpeechEl.innerText = cheers[Math.floor(Math.random() * cheers.length)];
         this.mascotFaceEl.innerText = ['🐥', '🐰', '🦁', '🐼', '🦊'][Math.floor(Math.random() * 5)];
 
@@ -1772,7 +1929,7 @@
         opBadge.style.fontSize = '24px';
         opBadge.style.fontWeight = 'bold';
         opBadge.style.color = op === '+' ? '#10B981' : '#EF4444';
-        opBadge.innerText = op === '+' ? '加' : '拿走';
+        opBadge.innerText = op === '+' ? this.t().opBadgeAdd : this.t().opBadgeSub;
         this.visualItemsContainer.appendChild(opBadge);
 
         const groupB = document.createElement('div');
@@ -1874,55 +2031,36 @@
         });
       }
 
-      /* 数字转自然中文口语（0~20） */
-      numToChinese(n) {
-        const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-        if (n < 10) return digits[n];
-        if (n === 10) return '十';
-        if (n < 20) return '十' + digits[n - 10];
-        if (n === 20) return '二十';
-        return String(n);
-      }
-
-      /* 读题语音（真人老师自然口吻） */
+      /* 读题语音（三语自然真人老师口吻） */
       readProblemAloud() {
         const { numA, numB, op } = this.currentProblem;
-        const aWord = this.numToChinese(numA);
-        const bWord = this.numToChinese(numB);
-        const opWord = op === '+' ? '加' : '减';
-        const text = `${aWord}${opWord}${bWord}等于几呀？`;
-        speakText(text);
+        const text = this.t().problemSpeech(numA, op, numB);
+        speakText(text, state.lang);
       }
 
       /* 提供提示 */
       giveHint() {
         const { numA, numB, op, ans } = this.currentProblem;
+        const t = this.t();
         sound.playPop();
+        let hintMsg = '';
         if (op === '+') {
           if (numA + numB > 10) {
-            // 凑十法提示
             const needFor10 = 10 - numA;
             const remain = numB - needFor10;
-            const hintMsg = `凑十小妙招：${numA} 和 ${needFor10} 凑成 10，10 加上剩下的 ${remain} 就是 ${ans} 哦！`;
-            this.mascotSpeechEl.innerText = hintMsg;
-            speakText(hintMsg);
+            hintMsg = t.hintAddCarry(numA, needFor10, remain, ans);
           } else {
-            const hintMsg = `把前面的 ${numA} 个和后面的 ${numB} 个合起来数一数，就是答案哦！`;
-            this.mascotSpeechEl.innerText = hintMsg;
-            speakText(hintMsg);
+            hintMsg = t.hintAddSimple(numA, numB);
           }
         } else {
           if (numA > 10) {
-            // 破十法提示
-            const hintMsg = `破十小妙招：先把 10 减去 ${numB} 得 ${10 - numB}，再加上个位的 ${numA % 10}，等于 ${ans}！`;
-            this.mascotSpeechEl.innerText = hintMsg;
-            speakText(hintMsg);
+            hintMsg = t.hintSubBorrow(numA, numB, 10 - numB, numA % 10, ans);
           } else {
-            const hintMsg = `从 ${numA} 个里面拿走 ${numB} 个，看还剩下几个呢？`;
-            this.mascotSpeechEl.innerText = hintMsg;
-            speakText(hintMsg);
+            hintMsg = t.hintSubSimple(numA, numB);
           }
         }
+        this.mascotSpeechEl.innerText = hintMsg;
+        speakText(hintMsg, state.lang);
       }
 
       /* 提交答题结果校验 */
@@ -1956,10 +2094,10 @@
           confetti.burst(this.combo >= 3 ? 60 : 30);
 
           // 积极鼓励语音
-          const praises = ['太棒啦！完全正确！', '哇，你真是个数学小天才！', '太厉害了，连击加分！', '聪明宝贝，算得又快又准！'];
+          const praises = this.t().praises;
           const praise = praises[Math.floor(Math.random() * praises.length)];
           this.mascotSpeechEl.innerText = `${praise} +${earnedCoins}🪙`;
-          speakText(praise);
+          speakText(praise, state.lang);
 
           // 界面显示答案
           this.answerSlotEl.innerText = userAns;
@@ -1975,9 +2113,9 @@
           this.renderStats();
           sound.playEncourage();
 
-          const gentleEncourage = '没关系哦，再数一数看看！点击“💡帮帮我”可以看提示！';
-          this.mascotSpeechEl.innerText = gentleEncourage;
-          speakText('没关系，再仔细数一数哦！');
+          const t = this.t();
+          this.mascotSpeechEl.innerText = t.encourageText;
+          speakText(t.encourageSpeech, state.lang);
 
           this.answerSlotEl.innerText = userAns;
           this.answerSlotEl.style.borderColor = '#EF4444';
@@ -1996,9 +2134,10 @@
             state.unlockedBadges.add(id);
             sound.playJackpot();
             const b = ALL_BADGES.find(x => x.id === id);
+            const bText = this.t().badges[id] || b;
             confetti.burst(80);
             setTimeout(() => {
-              alert(`🎉 恭喜获得新勋章：【${b.title}】！\n${b.desc}`);
+              alert(this.t().badgeAlert(bText.title, bText.desc));
             }, 300);
           }
         };
@@ -2013,8 +2152,9 @@
 
       /* 扭蛋机抽奖逻辑 */
       spinGashapon() {
+        const t = this.t();
         if (state.coins < 10) {
-          alert('🪙 金币还不够 10 枚哦！快去做几道数学题赚金币吧！');
+          alert(t.gashaNotEnough);
           sound.playEncourage();
           return;
         }
@@ -2051,24 +2191,21 @@
           sound.playJackpot();
           confetti.burst(100);
 
-          const rarityMap = {
-            common: '⚪ 普通贴纸',
-            rare: '🟢 稀有萌宠',
-            epic: '🟣 史诗宝物',
-            legend: '🟡 传说奇迹！'
-          };
-          document.getElementById('reward-rarity-title').innerText = `✨ ${rarityMap[chosen.rarity]} ✨`;
+          const tNow = this.t();
+          const chosenText = tNow.stickers[chosen.id] || chosen;
+          document.getElementById('reward-rarity-title').innerText = `✨ ${tNow.rarityMap[chosen.rarity]} ✨`;
           document.getElementById('reward-icon-display').innerText = chosen.icon;
-          document.getElementById('reward-name-display').innerText = chosen.name;
-          document.getElementById('reward-funfact').innerText = chosen.desc;
+          document.getElementById('reward-name-display').innerText = chosenText.name;
+          document.getElementById('reward-funfact').innerText = chosenText.desc;
 
           document.getElementById('reward-modal').classList.add('active');
-          speakText(`恭喜获得：${chosen.name}！`);
+          speakText(tNow.rewardSpeech(chosenText.name), state.lang);
         }, 600);
       }
 
       /* 渲染贴纸图鉴 */
       renderAlbum() {
+        const t = this.t();
         const grid = document.getElementById('stickers-grid');
         grid.innerHTML = '';
         let unlockedNum = 0;
@@ -2076,13 +2213,14 @@
         ALL_STICKERS.forEach(s => {
           const isUnlocked = state.unlockedStickers.has(s.id);
           if (isUnlocked) unlockedNum++;
+          const sText = t.stickers[s.id] || s;
 
           const card = document.createElement('div');
           card.className = `sticker-card ${isUnlocked ? '' : 'locked'}`;
           
           card.innerHTML = `
             <div class="sticker-icon">${isUnlocked ? s.icon : '❓'}</div>
-            <div class="sticker-name">${isUnlocked ? s.name : '未解锁'}</div>
+            <div class="sticker-name">${isUnlocked ? sText.name : t.stickerLocked}</div>
             <div class="sticker-rarity rarity-${s.rarity}">
               ${s.rarity.toUpperCase()}
             </div>
@@ -2092,7 +2230,7 @@
             card.style.cursor = 'pointer';
             card.addEventListener('click', () => {
               sound.playPop();
-              speakText(s.name + '，' + s.desc);
+              speakText(t.stickerSpeech(sText.name, sText.desc), state.lang);
             });
           }
           grid.appendChild(card);
@@ -2100,21 +2238,23 @@
 
         document.getElementById('collected-count').innerText = unlockedNum;
         const pct = Math.round((unlockedNum / ALL_STICKERS.length) * 100);
-        document.getElementById('album-progress').innerText = `收集进度 ${pct}% (${unlockedNum}/${ALL_STICKERS.length})`;
+        document.getElementById('album-progress').innerText = t.albumProgress(pct, unlockedNum, ALL_STICKERS.length);
       }
 
       /* 渲染勋章馆 */
       renderBadges() {
+        const t = this.t();
         const list = document.getElementById('badges-list');
         list.innerHTML = '';
         ALL_BADGES.forEach(b => {
           const isUnlocked = state.unlockedBadges.has(b.id);
+          const bText = t.badges[b.id] || b;
           const card = document.createElement('div');
           card.className = `badge-card ${isUnlocked ? 'unlocked' : 'locked'}`;
           card.innerHTML = `
             <div class="badge-icon">${isUnlocked ? b.icon : '🔒'}</div>
-            <div class="badge-title">${b.title}</div>
-            <div class="badge-desc">${b.desc}</div>
+            <div class="badge-title">${bText.title}</div>
+            <div class="badge-desc">${bText.desc}</div>
           `;
           list.appendChild(card);
         });
@@ -2122,19 +2262,20 @@
 
       /* 渲染状态数据 */
       renderStats() {
+        const t = this.t();
         this.coinCountEl.innerText = state.coins;
         this.starCountEl.innerText = state.stars;
         this.userAvatarEl.innerText = state.avatar;
-        this.userNameEl.innerText = state.name;
+        this.userNameEl.innerText = (state.name && state.name !== '聪聪宝贝') ? state.name : t.defaultName;
 
         // 根据答题数升级头衔
         const total = state.history.correct;
-        let title = '🌟 数学小新星 Lv.1';
-        if (total >= 50) title = '👑 数学大宗师 Lv.5';
-        else if (total >= 30) title = '🚀 算术小飞侠 Lv.4';
-        else if (total >= 15) title = '⚡ 神算小快手 Lv.3';
-        else if (total >= 5) title = '🎈 智慧小学者 Lv.2';
-        this.userTitleEl.innerText = title;
+        let titleIdx = 0;
+        if (total >= 50) titleIdx = 4;
+        else if (total >= 30) titleIdx = 3;
+        else if (total >= 15) titleIdx = 2;
+        else if (total >= 5) titleIdx = 1;
+        this.userTitleEl.innerText = t.titles[titleIdx];
 
         // 连击指示器
         if (this.combo >= 2) {

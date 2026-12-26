@@ -28,6 +28,9 @@ ALLOWED_VOICES = {
     "zh-CN-XiaoyiNeural",
     "zh-CN-YunxiNeural",
     "zh-CN-YunjianNeural",
+    "en-US-JennyNeural",
+    "en-US-AnaNeural",
+    "ja-JP-NanamiNeural",
 }
 
 _locks_guard = threading.Lock()
