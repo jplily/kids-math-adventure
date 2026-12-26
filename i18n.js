@@ -89,7 +89,7 @@ window.I18N = {
       '👑 数学大宗师 Lv.5'
     ],
     cheers: [
-      '这道题难不倒聪明的你！',
+      '慢慢想，这道题肯定难不倒你！',
       '认真观察，点一点小水果数数看~',
       '做对这道题，又可以攒金币啦！',
       '加油小能手，你可以的！'
@@ -100,13 +100,28 @@ window.I18N = {
       '想不出来也可以点“显示提示图”哦~'
     ],
     praises: [
-      '太棒啦！完全正确！',
-      '哇，你真是个数学小天才！',
-      '太厉害了，连击加分！',
-      '聪明宝贝，算得又快又准！'
+      '太棒啦！思路很清楚哦！',
+      '哇，你算得很仔细，答对啦！',
+      '稳稳拿下！继续保持这份专注！',
+      '一步一步想出来，真了不起！'
     ],
-    encourageText: '没关系哦，再数一数看看！点击“💡帮帮我”可以看提示！',
-    encourageSpeech: '没关系，再仔细数一数哦！',
+    comboPraises: [
+      '太厉害了，连对加分！',
+      '连续答对啦，专注力超棒！'
+    ],
+    encourageText: '没关系哦，再想一想看看！点“💡帮帮我”可以看小动画~',
+    encourageSpeech: '没关系，咱们再仔细想一想哦！',
+    encourageStep2Text: '我陪你一起看小动画，慢慢来就懂啦！',
+    roundProgress: (cur, goal) => `本局进度 ${cur} / ${goal}`,
+    roundGoalReached: '达成！',
+    sessionTitle: '这一局完成啦！',
+    sessionSubtitle: '真棒！你稳稳完成了 10 道题！\n去喝口水、看看远处，\n让小眼睛休息一下吧~',
+    sessionStatSolved: '本局完成',
+    sessionStatFirstTry: '一次答对',
+    sessionStatCoins: '获得金币',
+    sessionRestBtn: '去休息 · 看看扭蛋机 🎰',
+    sessionAgainBtn: '休息好啦，再来 10 题',
+    sessionCompleteSpeech: '十道题完成啦！去喝口水、看看远处，让小眼睛休息一下吧！',
     badgeAlert: (title, desc) => `🎉 恭喜获得新勋章：【${title}】！\n${desc}`,
     rewardSpeech: (name) => `恭喜获得：${name}！`,
     stickerSpeech: (name, desc) => `${name}，${desc}`,
@@ -167,7 +182,7 @@ window.I18N = {
       s8: { name: '国宝大熊猫', desc: '啃竹子的小数学家！' },
       s9: { name: '小火龙', desc: '吼吼！喷出智慧的小火焰！' },
       s10: { name: '彩虹独角兽', desc: '踏着彩虹为你带来好运！' },
-      s11: { name: '梦幻城堡', desc: '属于聪明宝贝的算术城堡！' },
+      s11: { name: '梦幻城堡', desc: '属于努力小勇士的算术城堡！' },
       s12: { name: '太空火箭', desc: '3、2、1，向满分发射！' },
       s13: { name: '闪耀金皇冠', desc: '数学王国的超级国王！' },
       s14: { name: '神秘外星人', desc: '来自宇宙的超级智囊！' },
@@ -279,7 +294,7 @@ window.I18N = {
       '👑 Math Master Lv.5'
     ],
     cheers: [
-      'You’ve got this, smart cookie!',
+      "Take your time — you've got this!",
       'Tap the little fruits to count along~',
       'Solve this one to win more coins!',
       'Go, go, math hero! You can do it!'
@@ -290,13 +305,28 @@ window.I18N = {
       'Need a peek? Tap "Show Helper" anytime!'
     ],
     praises: [
-      'Awesome! You got it right!',
-      "Wow, you're a little math genius!",
-      'Amazing! Bonus points for your streak!',
-      "Way to go! So fast and smart!"
+      'Awesome! Your thinking is super clear!',
+      'Nice and careful work — you got it!',
+      'Steady job! Way to stick with it!',
+      'Step by step, you figured it out!'
     ],
-    encourageText: 'No worries! Count again or tap "💡 Hint" for help!',
-    encourageSpeech: "No worries, let's count carefully and try again!",
+    comboPraises: [
+      'Streak bonus! You stayed so focused!',
+      'Another one in a row! Extra coins for you!'
+    ],
+    encourageText: 'No worries! Try once more, or tap "💡 Hint" for a quick demo!',
+    encourageSpeech: "No worries, let's check it one more time!",
+    encourageStep2Text: "Let's watch the step-by-step demo together!",
+    roundProgress: (cur, goal) => `Round ${cur} / ${goal}`,
+    roundGoalReached: 'Done!',
+    sessionTitle: 'Round Complete!',
+    sessionSubtitle: 'Great job finishing 10 questions! Grab a sip of water and rest your eyes for a minute~',
+    sessionStatSolved: 'Solved',
+    sessionStatFirstTry: 'First Try',
+    sessionStatCoins: 'Coins Earned',
+    sessionRestBtn: 'Take a Break · Gashapon 🎰',
+    sessionAgainBtn: 'All Rested, 10 More!',
+    sessionCompleteSpeech: 'You finished ten questions! Grab a sip of water and give your eyes a little rest!',
     badgeAlert: (title, desc) => `🎉 New Badge Unlocked: [${title}]!\n${desc}`,
     rewardSpeech: (name) => `Congratulations! You got the ${name}!`,
     stickerSpeech: (name, desc) => `${name}. ${desc}`,
@@ -353,7 +383,7 @@ window.I18N = {
       s8: { name: 'Giant Panda', desc: 'A little math star munching bamboo!' },
       s9: { name: 'Little Dragon', desc: 'Roar! Breathing tiny sparks of wisdom!' },
       s10: { name: 'Rainbow Unicorn', desc: 'Riding a rainbow to bring you luck!' },
-      s11: { name: 'Dream Castle', desc: 'A math castle for a clever kid!' },
+      s11: { name: 'Dream Castle', desc: 'A math castle for a hardworking hero!' },
       s12: { name: 'Space Rocket', desc: '3, 2, 1, blast off to a perfect score!' },
       s13: { name: 'Golden Crown', desc: 'Super ruler of the Math Kingdom!' },
       s14: { name: 'Mystery Alien', desc: 'A super brain from outer space!' },
@@ -476,13 +506,28 @@ window.I18N = {
       'むずかしかったら「ヒント図を見る」をおしてね！'
     ],
     praises: [
-      'すごい！大正解だよ！',
-      'わあ、さんすうの天才だね！',
-      'やったね、れんぞくボーナス！',
-      'すごいね！早くてバッチリだよ！'
+      'すごい！よく考えて正解できたね！',
+      'ていねいに考えられたね、大正解！',
+      'コツコツ集中してバッチリだよ！',
+      '一歩ずつ考えられて、えらいね！'
     ],
-    encourageText: 'だいじょうぶ！もういちど数えるか「💡ヒント」をおしてみてね！',
-    encourageSpeech: 'だいじょうぶ、もういちどゆっくり数えてみようね！',
+    comboPraises: [
+      'れんぞくボーナス！集中力がすごいね！',
+      'つづけて正解！コインもプラスだよ！'
+    ],
+    encourageText: 'だいじょうぶ！もういちど考えるか「💡ヒント」を見てみようね！',
+    encourageSpeech: 'だいじょうぶ、もういちど考えてみようね！',
+    encourageStep2Text: 'いっしょにステップ動画を見てみようね！',
+    roundProgress: (cur, goal) => `いま ${cur} / ${goal} 問`,
+    roundGoalReached: 'クリア！',
+    sessionTitle: '10もん クリア！',
+    sessionSubtitle: 'よくやりきったね！\nお水をのんで、\nとおくを見て目を休ませようね〜',
+    sessionStatSolved: 'クリア',
+    sessionStatFirstTry: '1回目で正解',
+    sessionStatCoins: 'コイン',
+    sessionRestBtn: 'おやすみ · ガチャを見る 🎰',
+    sessionAgainBtn: 'もういちど 10もん',
+    sessionCompleteSpeech: 'じゅうもん クリアしたよ！お水をのんで、とおくを見て目を休ませようね！',
     badgeAlert: (title, desc) => `🎉 あたらしいメダルを獲得：【${title}】！\n${desc}`,
     rewardSpeech: (name) => `おめでとう！${name}をゲットしたよ！`,
     stickerSpeech: (name, desc) => `${name}。${desc}`,
@@ -539,7 +584,7 @@ window.I18N = {
       s8: { name: 'ジャイアントパンダ', desc: '竹をかじるさんすう名人だよ！' },
       s9: { name: 'ちびドラゴン', desc: 'ガオー！ちえの炎をふくよ！' },
       s10: { name: 'レインボーユニコーン', desc: '虹にのって幸運をはこぶよ！' },
-      s11: { name: 'ゆめのおしろ', desc: 'かしこいキミのさんすうのお城！' },
+      s11: { name: 'ゆめのおしろ', desc: 'がんばるキミのさんすうのお城！' },
       s12: { name: 'うちゅうロケット', desc: '3、2、1、まんてんへ発射！' },
       s13: { name: 'かがやく王冠', desc: 'さんすう王国のスーパー王さま！' },
       s14: { name: 'ふしぎな宇宙人', desc: '宇宙からきた、スーパーてんさい！' },

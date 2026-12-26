@@ -102,7 +102,9 @@ for (const lang of ['zh', 'en', 'ja']) {
     }
   }
   for (const p of t.praises) texts.add(p);
+  for (const p of (t.comboPraises || [])) texts.add(p);
   texts.add(t.encourageSpeech);
+  if (t.sessionCompleteSpeech) texts.add(t.sessionCompleteSpeech);
   for (const st of Object.values(t.stickers)) {
     texts.add(t.rewardSpeech(st.name));
     texts.add(t.stickerSpeech(st.name, st.desc));
@@ -139,6 +141,14 @@ def to_tts_text(text: str, lang: str) -> str:
         s = re.sub(r"(?<!\d)4(?!\d)", "よん", s)
         s = re.sub(r"(?<!\d)7(?!\d)", "なな", s)
         s = re.sub(r"(?<!\d)9(?!\d)", "きゅう", s)
+        return s
+
+    if lang == "zh":
+        # 实测 Edge-TTS Xiaoxiao 对中英文数字间空格已自动合并（时长 6.624s 完全一致），
+        # 故不强行改动既有 232 条提示音频的 hash；仅兜底规范半角算符与多余空白。
+        s = re.sub(r"\s*\+\s*", "加", s)
+        s = re.sub(r"\s*=\s*", "等于", s)
+        s = re.sub(r"\s{2,}", " ", s).strip()
         return s
 
     return s

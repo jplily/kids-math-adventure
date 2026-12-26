@@ -266,6 +266,47 @@
       border: 4px solid #F8FAFC;
     }
 
+    /* 本局 10 题小目标进度条（专注力与护眼节奏） */
+    .round-progress-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 6px 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 999px;
+    }
+    .round-progress-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .round-progress-track {
+      flex: 1;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .round-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366F1, #10B981);
+      border-radius: 999px;
+      transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .round-progress-wrap.done {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+    }
+    .round-progress-wrap.done .round-progress-label {
+      color: #047857;
+    }
+
     /* 伴学吉祥物 */
     .mascot-area {
       display: flex;
@@ -1430,6 +1471,70 @@
       100% { transform: scale(1) rotate(0); }
     }
 
+    .session-summary-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0 4px;
+    }
+    .session-metrics {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .session-metric-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+    .session-metric-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: #4F46E5;
+    }
+    .session-metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 2px;
+    }
+    .session-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .session-rest-btn {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35), 0 4px 0 #047857;
+      transition: transform 0.15s;
+    }
+    .session-rest-btn:active { transform: translateY(3px); }
+    .session-again-btn {
+      background: #FFFFFF;
+      color: #4F46E5;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 2px solid #C7D2FE;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .session-again-btn:hover { background: #EEF2FF; }
+
     /* 庆祝彩带画布 */
     #confetti-canvas {
       position: fixed;
@@ -1559,6 +1664,9 @@
         padding-right: 20px;
       }
       .question-card { padding: 14px 10px; border-radius: 22px; }
+      .round-progress-wrap { padding: 5px 10px; margin-bottom: 8px; gap: 8px; }
+      .round-progress-label { font-size: 11px; }
+      .round-progress-track { height: 8px; }
       .visual-tool-wrapper { padding: 10px 8px; gap: 8px; margin-bottom: 12px; }
       .items-container { gap: 8px; }
       .item-group { padding: 8px 10px; gap: 5px; min-height: 44px; }
@@ -1674,6 +1782,14 @@
 
       <!-- 核心算题卡片 -->
       <div class="question-card">
+        <!-- 本局 10 题小目标进度条 -->
+        <div class="round-progress-wrap" id="round-progress-wrap">
+          <span class="round-progress-label" id="round-progress-label">本局进度 0 / 10</span>
+          <div class="round-progress-track" aria-hidden="true">
+            <div class="round-progress-fill" id="round-progress-fill"></div>
+          </div>
+        </div>
+
         <!-- 伴学萌宠区域 -->
         <div class="mascot-area" id="mascot-touch" title="摸摸我，听题目！">
           <div class="mascot-avatar" id="mascot-face">🐥</div>
@@ -1907,6 +2023,37 @@
         <button class="gasha-btn" id="close-reward-btn" style="margin-top: 10px; width: 100%; justify-content: center;">
           开心收下 🎁
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 本局 10 题护眼小结弹窗 -->
+  <div class="modal-overlay" id="session-modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="session-summary-card">
+        <div style="font-size: 62px; line-height: 1;">🌈</div>
+        <h3 id="session-title" style="font-size: 24px; font-weight: 900; color: #065F46;">这一局完成啦！</h3>
+        <p id="session-subtitle" style="font-size: 14px; line-height: 1.6; color: #475569; background: #ECFDF5; border: 1px solid #A7F3D0; padding: 10px 14px; border-radius: 14px; white-space: pre-line;">
+          真棒！你稳稳完成了 10 道题！现在去喝口水、看看远处，让小眼睛休息一下吧~
+        </p>
+        <div class="session-metrics">
+          <div class="session-metric-box">
+            <div class="session-metric-val" id="session-solved-val">10</div>
+            <div class="session-metric-label" id="session-solved-label">本局完成</div>
+          </div>
+          <div class="session-metric-box">
+            <div class="session-metric-val" id="session-first-try-val" style="color: #10B981;">10</div>
+            <div class="session-metric-label" id="session-first-try-label">一次答对</div>
+          </div>
+          <div class="session-metric-box">
+            <div class="session-metric-val" id="session-coins-val" style="color: #D97706;">+20</div>
+            <div class="session-metric-label" id="session-coins-label">获得金币</div>
+          </div>
+        </div>
+        <div class="session-actions">
+          <button class="session-rest-btn" id="session-rest-btn" type="button">去休息 · 看看扭蛋机 🎰</button>
+          <button class="session-again-btn" id="session-again-btn" type="button">休息好啦，再来 10 题</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2226,7 +2373,7 @@
       { id: 's8', name: '国宝大熊猫', icon: '🐼', rarity: 'rare', desc: '啃竹子的小数学家！' },
       { id: 's9', name: '小火龙', icon: '🦖', rarity: 'epic', desc: '吼吼！喷出智慧的小火焰！' },
       { id: 's10', name: '彩虹独角兽', icon: '🦄', rarity: 'epic', desc: '踏着彩虹为你带来好运！' },
-      { id: 's11', name: '梦幻城堡', icon: '🏰', rarity: 'epic', desc: '属于聪明宝贝的算术城堡！' },
+      { id: 's11', name: '梦幻城堡', icon: '🏰', rarity: 'epic', desc: '属于努力小勇士的算术城堡！' },
       { id: 's12', name: '太空火箭', icon: '🚀', rarity: 'epic', desc: '3、2、1，向满分发射！' },
       { id: 's13', name: '闪耀金皇冠', icon: '👑', rarity: 'legend', desc: '数学王国的超级国王！' },
       { id: 's14', name: '神秘外星人', icon: '👽', rarity: 'legend', desc: '来自宇宙的超级智囊！' },
@@ -2324,6 +2471,12 @@
         this.helperRevealed = false; // 口算模式下默认隐藏教具，仅本题按需展开
         this.recentProblemKeys = []; // 近 6 题防重窗口
         this.combo = 0;
+        this.wrongAttempts = 0; // 当前题答错次数（第 2 次温柔自动展开分步动画）
+        this.roundGoal = 10;
+        this.roundSolved = 0;
+        this.roundFirstTry = 0;
+        this.roundCoins = 0;
+        this.roundSummaryPending = false;
         this.currentProblem = null;
         this.userEnteredAnswer = '';
         this.autoSpeech = state.autoSpeech;
@@ -2458,6 +2611,14 @@
         setText('pref-only-sub-label', t.prefOnlySub);
         setText('reset-progress-btn', t.btnResetCoins);
         setText('close-reward-btn', t.btnAcceptReward);
+        setText('session-title', t.sessionTitle);
+        setText('session-subtitle', t.sessionSubtitle);
+        setText('session-solved-label', t.sessionStatSolved);
+        setText('session-first-try-label', t.sessionStatFirstTry);
+        setText('session-coins-label', t.sessionStatCoins);
+        setText('session-rest-btn', t.sessionRestBtn);
+        setText('session-again-btn', t.sessionAgainBtn);
+        this.renderRoundProgress();
 
         // 重新渲染动态内容
         this.renderStats();
@@ -2470,7 +2631,8 @@
           this.renderVisualHelpers();
           this.mascotSpeechEl.innerText = this.pickCheerMessage(t);
           clearTimeout(this.autoSpeechTimer);
-          if (announce && this.autoSpeech && this.activeTab === 'view-play' && document.getElementById('pref-auto-speech').checked) {
+          const sessionOpen = this.sessionModalEl && this.sessionModalEl.classList.contains('active');
+          if (announce && !sessionOpen && this.autoSpeech && this.activeTab === 'view-play' && document.getElementById('pref-auto-speech').checked) {
             this.readProblemAloud();
           }
         }
@@ -2509,6 +2671,10 @@
         this.hintCaptionEl = document.getElementById('hint-anim-caption');
         this.hintSceneEl = document.getElementById('hint-scene');
         this.hintEqStepsEl = document.getElementById('hint-eq-steps');
+        this.roundProgressWrapEl = document.getElementById('round-progress-wrap');
+        this.roundProgressLabelEl = document.getElementById('round-progress-label');
+        this.roundProgressFillEl = document.getElementById('round-progress-fill');
+        this.sessionModalEl = document.getElementById('session-modal');
       }
 
       bindEvents() {
@@ -2532,10 +2698,17 @@
               if (this.nextProblemTimer) {
                 clearTimeout(this.nextProblemTimer);
                 this.nextProblemTimer = null;
-                this.pendingNextProblem = true;
+                if (this.roundSolved >= this.roundGoal) {
+                  this.roundSummaryPending = true;
+                } else {
+                  this.pendingNextProblem = true;
+                }
               }
               this.closeHintAnimation();
               stopCurrentSpeech();
+            } else if (this.roundSummaryPending) {
+              this.roundSummaryPending = false;
+              this.openSessionSummary();
             } else if (this.pendingNextProblem) {
               this.pendingNextProblem = false;
               this.nextProblem();
@@ -2668,11 +2841,15 @@
 
           const parentModal = document.getElementById('parent-modal');
           const rewardModal = document.getElementById('reward-modal');
-          const modalOpen = parentModal.classList.contains('active') || rewardModal.classList.contains('active');
+          const sessionModal = document.getElementById('session-modal');
+          const modalOpen = parentModal.classList.contains('active') ||
+            rewardModal.classList.contains('active') ||
+            (sessionModal && sessionModal.classList.contains('active'));
 
           if (e.key === 'Escape') {
             if (parentModal.classList.contains('active')) parentModal.classList.remove('active');
             else if (rewardModal.classList.contains('active')) rewardModal.classList.remove('active');
+            else if (sessionModal && sessionModal.classList.contains('active')) this.closeSessionSummary('again');
             else if (this.hintActive) this.closeHintAnimation();
             return;
           }
@@ -2771,6 +2948,17 @@
         document.getElementById('reward-modal').addEventListener('click', (e) => {
           if (e.target === e.currentTarget) e.currentTarget.classList.remove('active');
         });
+        document.getElementById('session-modal').addEventListener('click', (e) => {
+          if (e.target === e.currentTarget) this.closeSessionSummary('again');
+        });
+        document.getElementById('session-rest-btn').addEventListener('click', () => {
+          sound.playPop();
+          this.closeSessionSummary('rest');
+        });
+        document.getElementById('session-again-btn').addEventListener('click', () => {
+          sound.playPop();
+          this.closeSessionSummary('again');
+        });
 
         // 更换头像
         document.getElementById('profile-btn').addEventListener('click', () => {
@@ -2799,6 +2987,7 @@
             state.coins = 20;
             state.stars = 0;
             this.combo = 0;
+            this.resetRoundStats();
             state.save();
             this.renderStats();
             document.getElementById('parent-modal').classList.remove('active');
@@ -2999,9 +3188,12 @@
         clearTimeout(this.wrongFlashTimer);
         clearTimeout(this.autoSpeechTimer);
         this.pendingNextProblem = false;
+        this.roundSummaryPending = false;
         this.isSubmitting = false;
+        this.wrongAttempts = 0;
         this.helperRevealed = false;
         this.closeHintAnimation();
+        this.renderRoundProgress();
         this.currentProblem = this.generateProblem();
         this.userEnteredAnswer = '';
         this.answerSlotEl.innerText = '?';
@@ -3393,14 +3585,15 @@
         return { wrap, badge };
       }
 
-      giveHint() {
+      giveHint(options = {}) {
+        const { isAutoAssist = false, prefixText = '' } = options;
         clearTimeout(this.autoSpeechTimer);
         const info = this.getHintStrategy();
         const { numA, numB, ans } = this.currentProblem;
         const emoji = this.currentProblem.emoji || '🍎';
 
-        sound.playPop();
-        this.mascotSpeechEl.innerText = info.msg;
+        if (!isAutoAssist) sound.playPop();
+        this.mascotSpeechEl.innerText = prefixText ? `${prefixText} ${info.msg}` : info.msg;
         speakText(info.msg, state.lang);
 
         // 打开动画舞台并隐藏静态教具（若在口算模式下也会临时掀开辅助框）
@@ -4009,38 +4202,57 @@
 
           state.coins += earnedCoins;
           state.stars += earnedStars;
+          this.roundSolved++;
+          if (this.wrongAttempts === 0) this.roundFirstTry++;
+          this.roundCoins += earnedCoins;
 
           // 勋章检查
           this.checkBadges();
           state.save();
           this.renderStats();
+          this.renderRoundProgress();
 
           // 音效与礼花
           sound.playSuccess();
           confetti.burst(this.combo >= 3 ? 60 : 30);
 
-          // 积极鼓励语音
-          const praises = this.t().praises;
-          const praise = praises[Math.floor(Math.random() * praises.length)];
+          // 积极成长型鼓励语音：仅在真实触发连击加分（combo >= 3）时才播报连对加分
+          const hitRoundGoal = this.roundSolved >= this.roundGoal;
+          const tNow = this.t();
+          const hasStreakBonus = this.combo >= 3 && tNow.comboPraises && tNow.comboPraises.length > 0;
+          const useComboPraise = hasStreakBonus && (this.combo === 3 || this.combo === 5 || Math.random() < 0.6);
+          const praisePool = useComboPraise ? tNow.comboPraises : tNow.praises;
+          const praise = praisePool[Math.floor(Math.random() * praisePool.length)];
           this.mascotSpeechEl.innerText = `${praise} +${earnedCoins}🪙`;
-          speakText(praise, state.lang);
+          // 第 10 题即将弹护眼小结，跳过短夸奖避免被小结语音截断
+          if (!hitRoundGoal) {
+            speakText(praise, state.lang);
+          }
 
           // 界面显示答案
           this.answerSlotEl.innerText = userAns;
           this.answerSlotEl.style.borderColor = '';
           this.answerSlotEl.classList.add('filled');
 
+          const delayMs = hitRoundGoal ? 950 : 1400;
           this.nextProblemTimer = setTimeout(() => {
             this.nextProblemTimer = null;
-            if (this.activeTab === 'view-play') {
+            if (hitRoundGoal) {
+              if (this.activeTab === 'view-play') {
+                this.openSessionSummary();
+              } else {
+                this.roundSummaryPending = true;
+              }
+            } else if (this.activeTab === 'view-play') {
               this.nextProblem();
             } else {
               this.pendingNextProblem = true;
             }
-          }, 1400);
+          }, delayMs);
 
         } else {
-          // 容错与鼓励，不挫败积极性
+          // 容错与台阶式鼓励：第 1 次温柔重试，第 2 次自动展开分步动画陪着看
+          this.wrongAttempts++;
           this.combo = 0;
           clearTimeout(this.autoSpeechTimer);
           this.userEnteredAnswer = '';
@@ -4056,8 +4268,19 @@
           }
 
           const t = this.t();
-          this.mascotSpeechEl.innerText = t.encourageText;
-          speakText(t.encourageSpeech, state.lang);
+          if (this.wrongAttempts === 2) {
+            this.giveHint({ isAutoAssist: true, prefixText: t.encourageStep2Text });
+          } else if (this.wrongAttempts >= 3) {
+            if (!this.hintActive) {
+              this.giveHint({ isAutoAssist: true, prefixText: t.encourageStep2Text });
+            } else {
+              this.mascotSpeechEl.innerText = t.encourageStep2Text;
+              speakText(t.encourageSpeech, state.lang);
+            }
+          } else {
+            this.mascotSpeechEl.innerText = t.encourageText;
+            speakText(t.encourageSpeech, state.lang);
+          }
 
           this.answerSlotEl.innerText = userAns;
           this.answerSlotEl.classList.add('filled');
@@ -4070,6 +4293,56 @@
               this.answerSlotEl.classList.remove('filled');
             }
           }, 1000);
+        }
+      }
+
+      renderRoundProgress() {
+        const t = this.t();
+        const capped = Math.min(this.roundSolved, this.roundGoal);
+        const pct = Math.round((capped / this.roundGoal) * 100);
+        const done = capped >= this.roundGoal;
+        if (this.roundProgressWrapEl) this.roundProgressWrapEl.classList.toggle('done', done);
+        if (this.roundProgressFillEl) this.roundProgressFillEl.style.width = `${pct}%`;
+        if (this.roundProgressLabelEl) {
+          const base = t.roundProgress ? t.roundProgress(capped, this.roundGoal) : `${capped} / ${this.roundGoal}`;
+          this.roundProgressLabelEl.innerText = done && t.roundGoalReached ? `${base} · ${t.roundGoalReached}` : base;
+        }
+      }
+
+      resetRoundStats() {
+        this.roundSolved = 0;
+        this.roundFirstTry = 0;
+        this.roundCoins = 0;
+        this.roundSummaryPending = false;
+        this.renderRoundProgress();
+      }
+
+      openSessionSummary() {
+        const t = this.t();
+        this.roundSummaryPending = false;
+        const solvedEl = document.getElementById('session-solved-val');
+        const firstEl = document.getElementById('session-first-try-val');
+        const coinsEl = document.getElementById('session-coins-val');
+        if (solvedEl) solvedEl.innerText = String(this.roundSolved);
+        if (firstEl) firstEl.innerText = String(this.roundFirstTry);
+        if (coinsEl) coinsEl.innerText = `+${this.roundCoins}`;
+        if (this.sessionModalEl) this.sessionModalEl.classList.add('active');
+        sound.playChime();
+        confetti.burst(70);
+        if (t.sessionCompleteSpeech) {
+          speakText(t.sessionCompleteSpeech, state.lang);
+        }
+      }
+
+      closeSessionSummary(action = 'again') {
+        if (this.sessionModalEl) this.sessionModalEl.classList.remove('active');
+        this.resetRoundStats();
+        if (action === 'rest') {
+          this.pendingNextProblem = true;
+          const gashaTab = document.querySelector('.nav-tab[data-target="view-gashapon"]');
+          if (gashaTab) gashaTab.click();
+        } else {
+          this.nextProblem();
         }
       }
 
